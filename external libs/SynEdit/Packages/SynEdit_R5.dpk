@@ -58,6 +58,7 @@ contains
   SynEditKeyCmdsEditor in '..\Source\SynEditKeyCmdsEditor.pas' {SynEditKeystrokesEditorForm},
   SynEditOptionsDialog in '..\Source\SynEditOptionsDialog.pas' {fmEditorOptionsDialog},
   SynEditPlugins in '..\Source\SynEditPlugins.pas',
+  SynEditWordWrap in '..\Source\SynEditWordWrap.pas',
   SynEditPrint in '..\Source\SynEditPrint.pas',
   SynEditPrinterInfo in '..\Source\SynEditPrinterInfo.pas',
   SynEditPrintHeaderFooter in '..\Source\SynEditPrintHeaderFooter.pas',
@@ -70,6 +71,7 @@ contains
   SynHighlighterHashEntries in '..\Source\SynHighlighterHashEntries.pas',
   SynHighlighterMulti in '..\Source\SynHighlighterMulti.pas',
   SynHighlighterGeneral in '..\Source\SynHighlighterGeneral.pas',
+  SynURIOpener in '..\Source\SynURIOpener.pas',
   SynExportHTML in '..\Source\SynExportHTML.pas',
   SynExportRTF in '..\Source\SynExportRTF.pas',
   SynExportTeX in '..\Source\SynExportTeX.pas',
@@ -121,6 +123,7 @@ contains
   SynHighlighterVB in '..\Source\SynHighlighterVB.pas',
   SynHighlighterVBScript in '..\Source\SynHighlighterVBScript.pas',
   SynHighlighterXML in '..\Source\SynHighlighterXML.pas',
-  SynHighlighterLDraw in '..\Source\SynHighlighterLDraw.pas';
+  SynHighlighterLDraw in '..\Source\SynHighlighterLDraw.pas',
+  SynHighlighterURI in '..\Source\SynHighlighterURI.pas';
 
 end.
