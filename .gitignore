@@ -14,3 +14,6 @@ backup/
 /Current Build/LDDesignPad
 /Current Build/LDDesignPad.exe
 /Current Build/LDDesignPad.dbg
+
+# Packaged builds
+/dist/

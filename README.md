@@ -130,6 +130,9 @@ Open [Projects/LDDesignPad.lpi](Projects/LDDesignPad.lpi) in Lazarus and choose
 lazbuild Projects/LDDesignPad.lpi
 ```
 
+That is a build with debug information. For a small program without it, as for a
+release, choose the build mode *Release* or add `--bm=Release`.
+
 The program is written to [Current Build/](Current%20Build/), next to the
 `uiconfig.ini` it reads at start. More detail is in
 [docs/how to compile this.txt](docs/how%20to%20compile%20this.txt).

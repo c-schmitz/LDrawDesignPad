@@ -20,6 +20,11 @@ From the command line:
 
 	lazbuild Projects/LDDesignPad.lpi
 
+This builds with debug information. The build mode "Release" leaves it out
+and gives a much smaller program:
+
+	lazbuild --bm=Release Projects/LDDesignPad.lpi
+
 The program is written to the "Current Build" directory. It has to stay next
 to the uiconfig.ini in that directory, which holds the META command menu and
 the list of part categories.

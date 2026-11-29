@@ -1855,7 +1855,7 @@ begin
 
     if not DirectoryExists(LDrawBasePath) then
     begin
-      ShowMessage('Please set the LDraw Base Path)');
+      ShowMessage('Please set the LDraw base path.');
       acOptionsExecute(nil);
     end;
 
