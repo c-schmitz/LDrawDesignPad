@@ -20,7 +20,7 @@ unit ReplaceDlg;
 interface
 
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs,
+  SysUtils, Classes, Graphics, Controls, Forms, Dialogs,
   StdCtrls, ExtCtrls, SynEditTypes;
 
 type
@@ -60,7 +60,7 @@ var
 
 implementation
 
-{$R *.DFM}
+{$R *.lfm}
 
 { TLDDPReplaceForm }
 
@@ -133,4 +133,4 @@ end;
 
 end.
 
- 
+ 

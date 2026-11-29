@@ -20,7 +20,7 @@ unit SubpartForm;
 interface
 
 uses
-  Windows, Messages, SysUtils, Variants, Classes, Graphics, Controls, Forms,
+  SysUtils, Variants, Classes, Graphics, Controls, Forms,
   Dialogs, StdCtrls, Buttons, ExtCtrls;
 
 type
@@ -59,10 +59,10 @@ var
 
 implementation
 
-{$R *.dfm}
+{$R *.lfm}
 
 uses
-  MainFrm, windowsspecific, LDDPHelperTypes;
+  MainFrm, platformspecific, LDDPEditor, LDDPHelperTypes;
 
 procedure TLDDPSubFileDlg.FormClose(Sender: TObject; var Action: TCloseAction);
 var
@@ -124,7 +124,7 @@ begin
                    mtWarning, mbOKCancel, 0) <> mrOk) then
       Exit;
 
-    SubFile.SaveToFile(subfilename);
+    SaveLDrawFile(SubFile, subfilename);
     LDDPMain.editor.SelText := '1 16 0 0 0 1 0 0 0 1 0 0 0 1 ' + edFileName.Text;
     LDDPMain.OpenFile(subfilename);
   end;
@@ -138,8 +138,8 @@ end;
 procedure TLDDPSubFileDlg.FormShow(Sender: TObject);
 begin
   edFilename.Text := ExtractFileName(LDDPMain.DocPointerList[LDDPMain.DocTabBar.TabIndex]^.FileName);
-  edAuthor.Text := LDDPMain.editor.LDDPOptions.Username;
-  edUsername.Text := LDDPMain.editor.LDDPOptions.UserPTName;
+  edAuthor.Text := LDDPMain.Options.Username;
+  edUsername.Text := LDDPMain.Options.UserPTName;
   edTitle.Text := '';
   edKeywords.Text := '';
   edHelpText.Clear;

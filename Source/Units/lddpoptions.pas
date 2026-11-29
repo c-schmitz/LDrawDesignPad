@@ -243,13 +243,13 @@ begin
     GridCustomAngle := IniFile.ReadFloat(Section, 'GridCustomAngle', 22.5);
 
     SearchPaths.Clear;
-    cnt := IniFile.ReadInteger(Section, 'SearchPathsList_Count', 0);
+    cnt := IniFile.ReadInteger(Section, 'SearchPaths_Count', 0);
     for i := 0 to cnt - 1 do
       SearchPaths.Add(IniFile.ReadString(Section, 'SearchPaths_' + IntToStr(i), ''));
 
     ColorBarList.Clear;
     cnt := IniFile.ReadInteger(Section, 'ColorBarList_Count', 0);
-    if cnt = 15 then
+    if cnt = 16 then
       for i := 0 to cnt - 1 do
         ColorBarList.Add(IniFile.ReadString(Section, 'ColorBarList_' + IntToStr(i), ''))
     else
@@ -262,12 +262,13 @@ begin
 
     EditorStyles.Clear;
     cnt := IniFile.ReadInteger(Section, 'EditorStyles_Count', 0);
-    if cnt = 18 then
+    if cnt = 19 then
       for i := 0 to cnt - 1 do
         EditorStyles.Add(IniFile.ReadString(Section, 'EditorStyles_' + IntToStr(i), ''))
     else
       SetEditorStylesToDefault;
 
+    IniFile.Free;
 end;
 
 procedure TLDDPOptions.Save(IniFilePath, Section: string);
@@ -313,15 +314,16 @@ begin
   IniFile.WriteInteger(Section, 'SearchPaths_Count', SearchPaths.Count);
   for i := 0 to FSearchPaths.Count - 1 do
     IniFile.WriteString(Section, 'SearchPaths_' + IntToStr(i), FSearchPaths[i]);
-  IniFile.WriteInteger(Section, 'ColorBarList_Count', 15);
+  IniFile.WriteInteger(Section, 'ColorBarList_Count', FColorBarList.Count);
   for i := 0 to FColorBarList.Count - 1 do
     IniFile.WriteString(Section, 'ColorBarList_' + IntToStr(i), FColorBarList[i]);
   IniFile.WriteInteger(Section, 'ExternalProgramList_Count', ExternalProgramList.Count);
   for i := 0 to FExternalProgramList.Count - 1 do
     IniFile.WriteString(Section, 'ExternalProgramList_' + IntToStr(i), FExternalProgramList[i]);
-  IniFile.WriteInteger(Section, 'ColorBarList_Count', 18);
+  IniFile.WriteInteger(Section, 'EditorStyles_Count', FEditorStyles.Count);
   for i := 0 to FEditorStyles.Count - 1 do
     IniFile.WriteString(Section, 'EditorStyles_' + IntToStr(i), FEditorStyles[i]);
+  IniFile.Free;
 end;
 
 procedure TLDDPOptions.SetColorBarList(const Value: TStringList);
@@ -336,7 +338,7 @@ var
 
 begin
   ColorBarList.Clear;
-  if FileExists(LDrawPath + PathDelim + 'ldconfig.ldr') then
+  if LDConfigFileName <> '' then
   begin
     ColorList := MakeStandardDATColourList;
     ColorList.SortTerm := ColorComboSortTerm;

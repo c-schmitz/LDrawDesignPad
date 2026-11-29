@@ -3,23 +3,15 @@ object LDDPSplash: TLDDPSplash
   Top = 232
   Width = 341
   Height = 154
-  HorzScrollBar.Range = 328
-  HorzScrollBar.Visible = False
-  VertScrollBar.Range = 141
-  VertScrollBar.Visible = False
   BorderIcons = []
   BorderStyle = bsNone
   Caption = 'LDDPSplash'
   Color = clBtnFace
-  Font.Charset = DEFAULT_CHARSET
   Font.Color = clWindowText
   Font.Height = -11
-  Font.Name = 'MS Sans Serif'
+  Font.Name = 'default'
   Font.Style = []
-  OldCreateOrder = True
   Position = poScreenCenter
-  PixelsPerInch = 96
-  TextHeight = 13
   object Image1: TImage
     Left = 0
     Top = 0
@@ -850,8 +842,6 @@ object LDDPSplash: TLDDPSplash
       6666666BBBBBBBBBABBBBAAAAAAAAABBBBBBBADBBDBADBABBBBBBBBBBBBBB666
       66B66666BBBBBBBBBB6BAA6BBBBBBBBBBBBBBBBBBADBBDBADBABBBBBBBBBBBBB
       0000}
-    ExplicitWidth = 333
-    ExplicitHeight = 141
   end
   object lbState: TLabel
     Left = 281

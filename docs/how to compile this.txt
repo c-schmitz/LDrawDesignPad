@@ -3,19 +3,44 @@ HOW TO COMPILE LDDP
 
 You'll need:
 
-* Embarcadero Delphi. 
-	Delphi XE2 is used for development
+* Lazarus with Free Pascal
+	http://www.lazarus-ide.org
+	Lazarus 3.0 with Free Pascal 3.2.2 was used for the port from Delphi.
 
-To compile this source successfully, you'll also need to download 
-and install the following component suites:
+That is all. LDDP uses the LCL and SynEdit, and both come with Lazarus.
+The component suites the Delphi version needed (JVCL, JCL, DScintilla and
+Scintilla) are no longer used.
 
-* JVCL and JCL (currently using JVCL 3.45 and JCL 2.4.0)
-	http://jvcl.sourceforge.net
-	Note: The LDDP code is incompatible with JVCL 2.x or lower
+In the Lazarus IDE:
 
-* DScntilla
-	http://code.google.com/p/dscintilla/
+* Open Projects/LDDesignPad.lpi
+* Choose Run > Build
 
-* Scintilla
-	http://www.scintilla.org/
-	Use the SciLexer.dll included in the Current Build directory
+From the command line:
+
+	lazbuild Projects/LDDesignPad.lpi
+
+The program is written to the "Current Build" directory. It has to stay next
+to the uiconfig.ini in that directory, which holds the META command menu and
+the list of part categories.
+
+The same project builds on Windows and on Linux. To build for another
+platform than the one you are working on, set the target in
+Project > Project Options > Config and Target, or pass it to lazbuild:
+
+	lazbuild --os=win32 --cpu=i386 --ws=win32 Projects/LDDesignPad.lpi
+
+This needs the Free Pascal cross compiler and units for that target.
+
+NOTES
+
+* Plugins written for earlier versions of LDDP are 32 bit Windows DLLs.
+  Only a 32 bit Windows build of LDDP (--os=win32 --cpu=i386) can load them.
+
+* The forms use only components that come with Lazarus, so they can be
+  edited in the form designer without installing a package. The editor
+  component (LDDPEditor.pas) is created in code for that reason.
+
+* LDDP keeps its settings in LDDP.ini, in
+	%APPDATA%\LDDP          on Windows
+	~/.config/LDDP          on Linux

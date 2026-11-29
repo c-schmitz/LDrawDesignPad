@@ -20,11 +20,10 @@ unit OptionsFrm;
 interface
 
 uses
-  Windows, Dialogs, Forms, SysUtils, Graphics,
-  ImgList, Controls, Mask, Inifiles, StdCtrls,
-  ExtCtrls, CheckLst, ComCtrls, Buttons, Classes,
-  Menus, JvExMask, JvSpin, JvExStdCtrls, JvEdit, JvValidateEdit, JvCombobox,
-  JvColorCombo, lddpoptions, JvToolEdit;
+  Dialogs, Forms, SysUtils, Graphics,
+  ImgList, Controls, Inifiles, StdCtrls,
+  ExtCtrls, ComCtrls, Buttons, Classes,
+  Menus, Spin, EditBtn, ColorBox, lddpoptions;
 
 type
   TLDDPOptionsForm = class(TForm)
@@ -48,7 +47,7 @@ type
     Label15: TLabel;
     btnColorSelect: TButton;
     edColorName: TLabeledEdit;
-    edColorNumber: TJvValidateEdit;
+    edColorNumber: TSpinEdit;
     lbColorNumber: TLabel;
     btnColorRestore: TBitBtn;
     lbxExternal: TListBox;
@@ -65,7 +64,7 @@ type
     Panel4: TPanel;
     btnAddExternal: TButton;
     btnDelExternal: TButton;
-    ColorBarCombo: TJvColorComboBox;
+    ColorBarCombo: TColorBox;
     TabSheet5: TTabSheet;
     SearchPathsList: TListView;
     Panel5: TPanel;
@@ -83,8 +82,8 @@ type
     TabSheet7: TTabSheet;
     TabSheet8: TTabSheet;
     Label6: TLabel;
-    NormalAngleEdit: TJvValidateEdit;
-    CollinearMaxAngleEdit: TJvValidateEdit;
+    NormalAngleEdit: TFloatSpinEdit;
+    CollinearMaxAngleEdit: TFloatSpinEdit;
     Memo3: TMemo;
     Memo4: TMemo;
     lbPntAcc: TLabel;
@@ -97,37 +96,37 @@ type
     edEmail: TEdit;
     Label8: TLabel;
     Label1: TLabel;
-    seCustomPollInterval: TJvValidateEdit;
+    seCustomPollInterval: TFloatSpinEdit;
     TabSheet2: TTabSheet;
     GroupBox2: TGroupBox;
     Label13: TLabel;
-    seGridFineX: TJvValidateEdit;
+    seGridFineX: TFloatSpinEdit;
     Label14: TLabel;
-    seGridFineY: TJvValidateEdit;
+    seGridFineY: TFloatSpinEdit;
     Label16: TLabel;
-    seGridFineZ: TJvValidateEdit;
+    seGridFineZ: TFloatSpinEdit;
     Label18: TLabel;
-    seGridFineAngle: TJvValidateEdit;
+    seGridFineAngle: TFloatSpinEdit;
     GroupBox3: TGroupBox;
     Label20: TLabel;
     Label21: TLabel;
     Label22: TLabel;
     Label23: TLabel;
-    seGridMediumX: TJvValidateEdit;
-    seGridMediumY: TJvValidateEdit;
-    seGridMediumZ: TJvValidateEdit;
-    seGridMediumAngle: TJvValidateEdit;
+    seGridMediumX: TFloatSpinEdit;
+    seGridMediumY: TFloatSpinEdit;
+    seGridMediumZ: TFloatSpinEdit;
+    seGridMediumAngle: TFloatSpinEdit;
     GroupBox5: TGroupBox;
     Label24: TLabel;
     Label25: TLabel;
     Label26: TLabel;
     Label27: TLabel;
-    seGridCoarseX: TJvValidateEdit;
-    seGridCoarseY: TJvValidateEdit;
-    seGridCoarseZ: TJvValidateEdit;
-    seGridCoarseAngle: TJvValidateEdit;
+    seGridCoarseX: TFloatSpinEdit;
+    seGridCoarseY: TFloatSpinEdit;
+    seGridCoarseZ: TFloatSpinEdit;
+    seGridCoarseAngle: TFloatSpinEdit;
     Memo1: TMemo;
-    CollinearMinAngleEdit: TJvValidateEdit;
+    CollinearMinAngleEdit: TFloatSpinEdit;
     Label28: TLabel;
     Label29: TLabel;
     Label30: TLabel;
@@ -137,12 +136,12 @@ type
     MLCadPAthEditIcon: TImage;
     LSynthPathEditIcon: TImage;
     ExternalPathEditIcon: TImage;
-    LDrawPathEdit: TJvDirectoryEdit;
-    LDViewPathEdit: TJvDirectoryEdit;
-    MLCadPathEdit: TJvDirectoryEdit;
-    LSynthPathEdit: TJvDirectoryEdit;
-    edSearchPath: TJvDirectoryEdit;
-    edExternal: TJvFilenameEdit;
+    LDrawPathEdit: TDirectoryEdit;
+    LDViewPathEdit: TDirectoryEdit;
+    MLCadPathEdit: TDirectoryEdit;
+    LSynthPathEdit: TDirectoryEdit;
+    edSearchPath: TDirectoryEdit;
+    edExternal: TFileNameEdit;
     TabSheet3: TTabSheet;
     Label9: TLabel;
     Label17: TLabel;
@@ -160,14 +159,14 @@ type
     Label32: TLabel;
     Label33: TLabel;
     Label34: TLabel;
-    seGridCustomX: TJvValidateEdit;
-    seGridCustomY: TJvValidateEdit;
-    seGridCustomZ: TJvValidateEdit;
-    seGridCustomAngle: TJvValidateEdit;
+    seGridCustomX: TFloatSpinEdit;
+    seGridCustomY: TFloatSpinEdit;
+    seGridCustomZ: TFloatSpinEdit;
+    seGridCustomAngle: TFloatSpinEdit;
     shpColor: TShape;
     GroupBox8: TGroupBox;
     FontDialog1: TFontDialog;
-    FontBox: TJvFontComboBox;
+    FontBox: TComboBox;
     FontSize: TComboBox;
     Label35: TLabel;
     procedure MainPagesChange(Sender: TObject);
@@ -199,18 +198,18 @@ type
     procedure LDViewPathEditChange(Sender: TObject);
     procedure MLCadPathEditChange(Sender: TObject);
     procedure LSynthPathEditChange(Sender: TObject);
-    procedure edExternalBeforeDialog(Sender: TObject; var AName: string;
-      var AAction: Boolean);
+    procedure edExternalButtonClick(Sender: TObject);
     procedure AttrListClick(Sender: TObject);
     procedure ValueChange(Sender: TObject);
 
   private
     FLDDPOptions: TLDDPOptions;
+    FLoadingStyle: Boolean;
     procedure UpdateControls;
     procedure LoadFormValues;
     procedure UpdateSearchPathList;
     procedure UpdateOptions;
-    procedure UpdatePathIcon(FileName: string; Icon: TImage);
+    procedure UpdatePathIcon(Found: Boolean; Icon: TImage);
     procedure AssignValuesFromHighligher(index: Integer);
     procedure AssignValuesToHighligher(index: Integer);
 
@@ -222,9 +221,10 @@ type
 implementation
 
 uses
-  ActnList, DATBase, DATUtils, DATColour, StrUtils;
+  ActnList, DATBase, DATUtils, DATColour, StrUtils, LDDPColorBox,
+  SynHighlighterLDraw, platformspecific;
 
-{$R *.dfm}
+{$R *.lfm}
 
 procedure TLDDPOptionsForm.UpdateControls;
 
@@ -281,18 +281,22 @@ begin
   LDDPOptions.UserEmail := edEmail.Text;
 end;
 
-procedure TLDDPOptionsForm.UpdatePathIcon(FileName: string; Icon: TImage);
+procedure TLDDPOptionsForm.UpdatePathIcon(Found: Boolean; Icon: TImage);
 
 var
   Bmp: TPicture;
 
 begin
   Bmp := TPicture.Create;
-  if FileExists(FileName) then
-    OptionImages.GetBitmap(0,Bmp.Bitmap)
-  else  
-    OptionImages.GetBitmap(1,Bmp.Bitmap);
-  Icon.Picture.Assign(Bmp);
+  try
+    if Found then
+      OptionImages.GetBitmap(0,Bmp.Bitmap)
+    else
+      OptionImages.GetBitmap(1,Bmp.Bitmap);
+    Icon.Picture.Assign(Bmp);
+  finally
+    Bmp.Free;
+  end;
 end;
 
 procedure TLDDPOptionsForm.MainPagesChange(Sender: TObject);
@@ -302,7 +306,7 @@ end;
 
 procedure TLDDPOptionsForm.MLCadPathEditChange(Sender: TObject);
 begin
-  UpdatePathIcon(MLCadPathEdit.Text + PathDelim + 'MLCad.exe', MLCadPathEditIcon);
+  UpdatePathIcon(FindProgram(MLCadPathEdit.Text, MLCadNames) <> '', MLCadPathEditIcon);
 end;
 
 procedure TLDDPOptionsForm.btnReplacePathClick(Sender: TObject);
@@ -357,7 +361,7 @@ begin
   edUsername.Text := LDDPOptions.UserPTName;
   edEmail.Text := LDDPOptions.UserEmail;
 
-  if LDDPOptions.ColorBarList.Count <> 15 then
+  if LDDPOptions.ColorBarList.Count <> 16 then
     LDDPOptions.SetColorListToDefault;
 
   CurrentItem := TStringList.Create;
@@ -370,7 +374,7 @@ begin
   //Read and setup external program list
   for i := 0 to LDDPOptions.ExternalProgramList.Count - 1 do
   begin
-    CurrentItem.CommaText := LDDPOptions.ExternalProgramList[LDDPOptions.ExternalProgramList.Count - 1];
+    CurrentItem.CommaText := LDDPOptions.ExternalProgramList[i];
     lbxExternal.Items.Add(CurrentItem[0]);
   end;
 
@@ -387,7 +391,7 @@ end;
 
 procedure TLDDPOptionsForm.LSynthPathEditChange(Sender: TObject);
 begin
-  UpdatePathIcon(LSynthPathEdit.Text + PathDelim + 'lsynthcp.exe', LSynthPathEditIcon);
+  UpdatePathIcon(FindProgram(LSynthPathEdit.Text, LSynthNames) <> '', LSynthPathEditIcon);
 end;
 
 procedure TLDDPOptionsForm.btnColorSelectClick(Sender: TObject);
@@ -415,8 +419,8 @@ begin
       shpColor.Brush.Color := StrToInt(SelectedColor[2]);
       edColorName.Text := SelectedColor[0];
       edColorNumber.Value := StrToInt(SelectedColor[1]);
-      if ColorBarCombo.FindColor(shpColor.Brush.Color) >= 0 then
-        ColorBarCombo.ItemIndex := ColorBarCombo.FindColor(shpColor.Brush.Color);
+      if ColorBoxFindColor(ColorBarCombo, shpColor.Brush.Color) >= 0 then
+        ColorBarCombo.ItemIndex := ColorBoxFindColor(ColorBarCombo, shpColor.Brush.Color);
       SelectedColor.Free;
     end;
 end;
@@ -438,11 +442,13 @@ var
   newcolorname: string;
 
 begin
-  newcolornumber := StrToInt(Copy(ColorBarCombo.Text, 0, Pos(':', ColorBarCombo.Text) - 1));
-  newcolorname := Copy(ColorBarCombo.Text, Pos(':', ColorBarCombo.Text) + 2, Length(ColorBarCombo.Text) - Pos(':', ColorBarCombo.Text) - 1);
+  if (ColorBarCombo.ItemIndex < 0) or (lbxColors.ItemIndex < 0) then
+    Exit;
+  newcolornumber := ColorBoxCode(ColorBarCombo);
+  newcolorname := ColorBoxName(ColorBarCombo);
   edColorName.Text := newcolorname;
   edColorNumber.Value := newcolornumber;
-  shpColor.Brush.Color := ColorBarCombo.ColorValue;
+  shpColor.Brush.Color := ColorBoxColor(ColorBarCombo);
   LDDPOptions.ColorBarList[lbxColors.ItemIndex] := '"' + edColorName.Text + '",' +
                                        IntToStr(edColorNumber.Value) + ',' +
                                        IntToStr(shpColor.Brush.Color);
@@ -453,9 +459,10 @@ var
   i: Integer;
   ColourList: TDATColourList;
 begin
+  ColorBarCombo.Items.Clear;
   ColourList := MakeStandardDATColourList;
   for i := 0 to ColourList.Count - 1 do
-    ColorBarCombo.AddColor(ColourList[i].MainColour, IntToStr(ColourList[i].Code) + ': ' + StringReplace(ColourList[i].ColourName, '_', ' ', [rfReplaceAll]));
+    ColorBoxAddColor(ColorBarCombo, ColourList[i].MainColour, IntToStr(ColourList[i].Code) + ': ' + StringReplace(ColourList[i].ColourName, '_', ' ', [rfReplaceAll]));
   ColourList.Free;
 end;
 
@@ -465,10 +472,16 @@ var
   Styles: TStringList;
 
 begin
+  if (index < 0) or (index >= LDDPOptions.EditorStyles.Count) then
+    Exit;
+
   Styles := TStringList.Create;
+  FLoadingStyle := True;
   try
     Styles.CommaText := LDDPOptions.EditorStyles[index];
-    FontBox.Font.Name := Styles[0];
+    if FontBox.Items.IndexOf(Styles[0]) < 0 then
+      FontBox.Items.Add(Styles[0]);
+    FontBox.ItemIndex := FontBox.Items.IndexOf(Styles[0]);
     if FontSize.Items.IndexOf(Styles[1]) >= 0 then
       FontSize.ItemIndex := FontSize.Items.IndexOf(Styles[1])
     else
@@ -479,6 +492,7 @@ begin
     cbItalic.Checked := StrToBool(Styles[5]);
     cbUnderline.Checked := StrToBool(Styles[6]);
   finally
+    FLoadingStyle := False;
     Styles.Free;
   end;
 end;
@@ -489,11 +503,11 @@ var
   StoreValue: string;
 
 begin
-  StoreValue := '"' + FontBox.Font.Name;
-  if FontSize.ItemIndex > 0 then
-    StoreValue := StoreValue + '",' + FontSize.Items[FontSize.ItemIndex]
-  else
-    StoreValue := StoreValue + '",' + FontSize.Text;
+  if FLoadingStyle or (index < 0) or (index >= LDDPOptions.EditorStyles.Count) then
+    Exit;
+
+  StoreValue := '"' + FontBox.Text;
+  StoreValue := StoreValue + '",' + IntToStr(StrToIntDef(FontSize.Text, 10));
   StoreValue := StoreValue + ',' + IntToStr(ForeColor.Selected);
   StoreValue := StoreValue + ',' + IntToStr(BackColor.Selected);
   StoreValue := StoreValue + ',' + BoolToStr(cbBold.Checked);
@@ -558,6 +572,7 @@ begin
   cboShowCommand.Checked := False;
   cboWaitForFinish.Checked := False;
   rgStyle.ItemIndex := -1;
+  LDDPOptions.ExternalProgramList.Add('"New Program",,,0,0,0');
   lbxExternal.ItemIndex := lbxExternal.Items.Add('New Program');
   UpdateControls;
 end;
@@ -568,27 +583,42 @@ var
   ExProgram: TStringList;
 
 begin
+  if (lbxExternal.ItemIndex < 0) or
+     (lbxExternal.ItemIndex >= LDDPOptions.ExternalProgramList.Count) then
+    Exit;
+
   ExProgram := TStringList.Create;
-  ExProgram.CommaText := LDDPOptions.ExternalProgramList[lbxExternal.ItemIndex];
-  edExternalName.Text := ExProgram[0];
-  edExternal.Text := ExProgram[1];
-  edParameters.Text := ExProgram[2];
-  cboWaitForFinish.Checked := StrToBool(ExProgram[3]);
-  cboShowCommand.Checked := StrToBool(ExProgram[4]);
-  rgStyle.ItemIndex := StrToInt(ExProgram[5]);
+  FLoadingStyle := True;
+  try
+    ExProgram.CommaText := LDDPOptions.ExternalProgramList[lbxExternal.ItemIndex];
+    while ExProgram.Count < 6 do
+      ExProgram.Add('0');
+    edExternalName.Text := ExProgram[0];
+    edExternal.Text := Trim(ExProgram[1]);
+    edParameters.Text := Trim(ExProgram[2]);
+    cboWaitForFinish.Checked := StrToBoolDef(ExProgram[3], False);
+    cboShowCommand.Checked := StrToBoolDef(ExProgram[4], False);
+    rgStyle.ItemIndex := StrToIntDef(ExProgram[5], 0);
+  finally
+    FLoadingStyle := False;
+    ExProgram.Free;
+  end;
   UpdateControls;
-  ExProgram.Free;
+  UpdatePathIcon(FileExists(Trim(edExternal.Text)), ExternalPathEditIcon);
 end;
 
-procedure TLDDPOptionsForm.edExternalBeforeDialog(Sender: TObject;
-  var AName: string; var AAction: Boolean);
+procedure TLDDPOptionsForm.edExternalButtonClick(Sender: TObject);
 begin
-  edExternal.Dialog.InitialDir := ExtractFileDir(edExternal.Text);
+  edExternal.InitialDir := ExtractFileDir(edExternal.Text);
 end;
 
 procedure TLDDPOptionsForm.edExternalNameChange(Sender: TObject);
 begin
-  if lbxExternal.ItemIndex >= 0 then
+  if FLoadingStyle then
+    Exit;
+
+  if (lbxExternal.ItemIndex >= 0) and
+     (lbxExternal.ItemIndex < LDDPOptions.ExternalProgramList.Count) then
   begin
     if edExternalName.Text = '' then
       ShowMessage('Program Name cannot be blank')
@@ -616,7 +646,7 @@ begin
         lbxExternal.Items[lbxExternal.ItemIndex] := edExternalName.Text;
     end;
   end;
-  UpdatePathIcon(edExternal.Text, ExternalPathEditIcon);
+  UpdatePathIcon(FileExists(Trim(edExternal.Text)), ExternalPathEditIcon);
 end;
 
 procedure TLDDPOptionsForm.LDrawPathEditChange(Sender: TObject);
@@ -625,31 +655,29 @@ var
   SearchPath: TListItem;
   
 begin
-  SearchPath := SearchPathsList.FindCaption(0, LDrawPathEdit.Text + '\p', False, True, True);
+  SearchPath := SearchPathsList.FindCaption(0, LDrawPathEdit.Text + PathDelim + 'p', False, True, True);
   if not Assigned(SearchPath) and
      DirectoryExists(LDrawPathEdit.Text + PathDelim + 'p') then
   begin
-    SearchPath := TListItem.Create(SearchPathsList.Items);
-    SearchPathsList.Items.AddItem(SearchPath, 0);
+    SearchPath := SearchPathsList.Items.Insert(0);
     SearchPath.Caption := LDrawPathEdit.Text +  PathDelim + 'p';
   end;
   SearchPath := SearchPathsList.FindCaption(0, LDrawPathEdit.Text + PathDelim + 'parts', False, True, True);
   if not Assigned(SearchPath) and
      DirectoryExists(LDrawPathEdit.Text + PathDelim + 'parts') then
   begin
-    SearchPath := TListItem.Create(SearchPathsList.Items);
-    SearchPathsList.Items.AddItem(SearchPath, 0);
+    SearchPath := SearchPathsList.Items.Insert(0);
     SearchPath.Caption := LDrawPathEdit.Text + PathDelim + 'parts';
   end;
   if DirectoryExists(LDrawPathEdit.Text) then
     LDrawBasePath := LDrawPathEdit.Text;
 
-  UpdatePathIcon(LDrawPathEdit.Text + PathDelim + 'ldconfig.ldr', LDrawPathEditIcon);
+  UpdatePathIcon(FindLDrawFile(LDrawPathEdit.Text, 'LDConfig.ldr') <> '', LDrawPathEditIcon);
 end;
 
 procedure TLDDPOptionsForm.LDViewPathEditChange(Sender: TObject);
 begin
-  UpdatePathIcon(LDViewPathEdit.Text + PathDelim + 'LDView.exe', LDViewPathEditIcon);
+  UpdatePathIcon(FindProgram(LDViewPathEdit.Text, LDViewNames) <> '', LDViewPathEditIcon);
 end;
 
 procedure TLDDPOptionsForm.edSearchPathChange(Sender: TObject);
@@ -805,11 +833,35 @@ end;
 procedure TLDDPOptionsForm.FormClose(Sender: TObject; var Action: TCloseAction);
 begin
   UpdateOptions;
+  UpdateSearchPathList;
 end;
 
 procedure TLDDPOptionsForm.FormCreate(Sender: TObject);
+var
+  i: Integer;
+
 begin
   FLDDPOptions := TLDDPOptions.Create;
+  FLoadingStyle := False;
+
+  // The fonts and the names of the editor styles
+  FontBox.Items.Assign(Screen.Fonts);
+  AttrList.Items.Clear;
+  for i := LDRAW_STYLE_FIRST to LDRAW_STYLE_LAST do
+    AttrList.Items.Add(LDrawStyleNames[i]);
+
+  // A combo box reports a new selection through OnChange
+  FontBox.OnChange := ValueChange;
+  FontSize.OnChange := ValueChange;
+  ForeColor.OnChange := ValueChange;
+  BackColor.OnChange := ValueChange;
+
+  edExternal.OnButtonClick := edExternalButtonClick;
+  {$IFDEF MSWINDOWS}
+  edExternal.Filter := 'Programs (*.exe)|*.exe|All files (*.*)|*.*';
+  {$ELSE}
+  edExternal.Filter := 'All files (*)|*';
+  {$ENDIF}
 end;
 
 procedure TLDDPOptionsForm.FormDestroy(Sender: TObject);

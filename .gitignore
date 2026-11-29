@@ -1,0 +1,15 @@
+# Lazarus and Free Pascal build output
+Projects/lib/
+Projects/backup/
+backup/
+*.lps
+*.compiled
+*.ppu
+*.o
+*.or
+*.rsj
+*.bak
+
+# The program built on Linux and macOS (the Windows build is LDDesignPad.exe)
+/Current Build/LDDesignPad
+/Current Build/LDDesignPad.dbg

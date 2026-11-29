@@ -44,6 +44,8 @@ function DATColour(const Code: Integer; const Name: string;
 function CheckIdentPoints(const points1, points2: array of TDATPoint): Boolean;
 function BGRtoRGB(const clr: TColor): TColor;
 function MakeStandardDATColourList: TDATColourList;
+function FindLDrawFile(const Directory, FileName: string): string;
+function LDConfigFileName: string;
 function CombineGeometrics(const line1, line2: TDATGeometric): TDATQuad;
 function SameDATLine(line1, line2: TDATType): Boolean;
 
@@ -110,12 +112,12 @@ var
 
 begin
   Result := TDATColourList.Create;
-  if FileExists(LDrawBasePath + PathDelim + 'ldconfig.ldr') then
+  if LDConfigFileName <> '' then
   begin
     LDConfig := TStringList.Create;
     TempList:= TStringList.Create;
     try
-      LDConfig.LoadFromFile(LDrawBasePath + PathDelim + 'ldconfig.ldr');
+      LDConfig.LoadFromFile(LDConfigFileName);
 
       // We have to do 2 passes through LDConfig since edge colors can reference
       // a main color by color code
@@ -383,6 +385,38 @@ begin
               Result := False
   else
     Result := False;
+end;
+
+function LDConfigFileName: string;
+// The colour definition file of the LDraw library, an empty string if the
+// library has none. The library spells its name LDConfig.ldr.
+begin
+  Result := FindLDrawFile(LDrawBasePath, 'LDConfig.ldr');
+end;
+
+function FindLDrawFile(const Directory, FileName: string): string;
+// Looks for a file an LDraw line refers to. Such references use backslashes
+// and do not care about upper and lower case, whatever the file system does.
+// Returns the name of the file that exists, or an empty string.
+var
+  Dir, Name: string;
+
+begin
+  Result := '';
+  Dir := Directory;
+  if Dir <> '' then
+    Dir := IncludeTrailingPathDelimiter(Dir);
+  Name := StringReplace(Trim(FileName), '\', PathDelim, [rfReplaceAll]);
+  Name := StringReplace(Name, '/', PathDelim, [rfReplaceAll]);
+  if Name = '' then
+    Exit;
+
+  if FileExists(Dir + Name) then
+    Result := Dir + Name
+  else if FileExists(Dir + LowerCase(Name)) then
+    Result := Dir + LowerCase(Name)
+  else if FileExists(Dir + UpperCase(Name)) then
+    Result := Dir + UpperCase(Name);
 end;
 
 end.

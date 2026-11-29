@@ -3,23 +3,18 @@ object LDDPOptionsForm: TLDDPOptionsForm
   Top = 8
   Width = 600
   Height = 413
-  VertScrollBar.Range = 37
   BorderStyle = bsDialog
   Caption = 'Misc. Options'
   Color = clBtnFace
-  Font.Charset = DEFAULT_CHARSET
   Font.Color = clWindowText
   Font.Height = -11
-  Font.Name = 'MS Sans Serif'
+  Font.Name = 'default'
   Font.Style = []
-  OldCreateOrder = True
   Position = poScreenCenter
   OnClose = FormClose
   OnCreate = FormCreate
   OnDestroy = FormDestroy
   OnShow = FormShow
-  PixelsPerInch = 96
-  TextHeight = 13
   object MainPages: TPageControl
     Left = 0
     Top = 0
@@ -42,95 +37,86 @@ object LDDPOptionsForm: TLDDPOptionsForm
         Caption = 'External Progam Locations'
         TabOrder = 0
         object Label5: TLabel
-          Left = 8
-          Top = 22
+          Left = 6
+          Top = 8
           Width = 91
           Height = 13
           Caption = 'LDraw (ldconfig.ldr)'
         end
         object Label2: TLabel
-          Left = 8
-          Top = 76
+          Left = 6
+          Top = 62
           Width = 97
           Height = 13
           Caption = 'MLCad (MLCad.exe)'
         end
         object Label4: TLabel
-          Left = 8
-          Top = 49
+          Left = 6
+          Top = 35
           Width = 103
           Height = 13
           Caption = 'LDView (LDView.exe)'
         end
         object Label12: TLabel
-          Left = 8
-          Top = 100
+          Left = 6
+          Top = 86
           Width = 101
           Height = 13
           Caption = 'LSynth (lsynthcp.exe)'
         end
         object LDrawPathEditIcon: TImage
-          Left = 543
-          Top = 19
+          Left = 541
+          Top = 5
           Width = 21
           Height = 21
         end
         object LDViewPathEditIcon: TImage
-          Left = 543
-          Top = 46
+          Left = 541
+          Top = 32
           Width = 21
           Height = 21
         end
         object MLCadPAthEditIcon: TImage
-          Left = 543
-          Top = 73
+          Left = 541
+          Top = 59
           Width = 21
           Height = 21
         end
         object LSynthPathEditIcon: TImage
-          Left = 543
-          Top = 100
+          Left = 541
+          Top = 86
           Width = 21
           Height = 21
         end
-        object LDrawPathEdit: TJvDirectoryEdit
-          Left = 117
-          Top = 19
+        object LDrawPathEdit: TDirectoryEdit
+          Left = 115
+          Top = 5
           Width = 420
-          Height = 21
-          DialogKind = dkWin32
-          DialogText = 'Choose LDraw Library Location'
+          DialogTitle = 'Choose LDraw Library Location'
           TabOrder = 0
           OnChange = LDrawPathEditChange
         end
-        object LDViewPathEdit: TJvDirectoryEdit
-          Left = 117
-          Top = 46
+        object LDViewPathEdit: TDirectoryEdit
+          Left = 115
+          Top = 32
           Width = 420
-          Height = 21
-          DialogKind = dkWin32
-          DialogText = 'Choose LDView Location'
+          DialogTitle = 'Choose LDView Location'
           TabOrder = 1
           OnChange = LDViewPathEditChange
         end
-        object MLCadPathEdit: TJvDirectoryEdit
-          Left = 117
-          Top = 73
+        object MLCadPathEdit: TDirectoryEdit
+          Left = 115
+          Top = 59
           Width = 420
-          Height = 21
-          DialogKind = dkWin32
-          DialogText = 'Choose MLCad Location'
+          DialogTitle = 'Choose MLCad Location'
           TabOrder = 2
           OnChange = MLCadPathEditChange
         end
-        object LSynthPathEdit: TJvDirectoryEdit
-          Left = 117
-          Top = 100
+        object LSynthPathEdit: TDirectoryEdit
+          Left = 115
+          Top = 86
           Width = 420
-          Height = 21
-          DialogKind = dkWin32
-          DialogText = 'Choose lynthcp Location'
-          DialogOptions = []
+          DialogTitle = 'Choose lynthcp Location'
           TabOrder = 3
           OnChange = LSynthPathEditChange
         end
@@ -170,36 +156,22 @@ object LDDPOptionsForm: TLDDPOptionsForm
             Height = 13
             Caption = 'Normal Angle Coplanarity Limit'
           end
-          object NormalAngleEdit: TJvValidateEdit
+          object NormalAngleEdit: TFloatSpinEdit
             Left = 163
             Top = 0
             Width = 81
-            Height = 21
-            CriticalPoints.MaxValueIncluded = False
-            CriticalPoints.MinValueIncluded = True
-            TrimDecimals = True
-            DisplayFormat = dfFloat
             DecimalPlaces = 9
-            EditText = '1.000000000'
-            HasMaxValue = True
-            HasMinValue = True
-            MaxValue = 180.000000000000000000
+            Value = 1
+            MaxValue = 180
             TabOrder = 0
           end
-          object CollinearMaxAngleEdit: TJvValidateEdit
+          object CollinearMaxAngleEdit: TFloatSpinEdit
             Left = 163
             Top = 33
             Width = 81
-            Height = 21
-            CriticalPoints.MaxValueIncluded = False
-            CriticalPoints.MinValueIncluded = True
-            TrimDecimals = True
-            DisplayFormat = dfFloat
             DecimalPlaces = 9
-            EditText = '179.9'
-            HasMaxValue = True
-            HasMinValue = True
-            MaxValue = 180.000000000000000000
+            Value = 179.9
+            MaxValue = 180
             TabOrder = 2
           end
           object Memo3: TMemo
@@ -246,20 +218,13 @@ object LDDPOptionsForm: TLDDPOptionsForm
             ReadOnly = True
             TabOrder = 5
           end
-          object CollinearMinAngleEdit: TJvValidateEdit
+          object CollinearMinAngleEdit: TFloatSpinEdit
             Left = 163
             Top = 69
             Width = 81
-            Height = 21
-            CriticalPoints.MaxValueIncluded = False
-            CriticalPoints.MinValueIncluded = True
-            TrimDecimals = True
-            DisplayFormat = dfFloat
             DecimalPlaces = 9
-            EditText = '0.025'
-            HasMaxValue = True
-            HasMinValue = True
-            MaxValue = 180.000000000000000000
+            Value = 0.025
+            MaxValue = 180
             TabOrder = 3
           end
         end
@@ -302,25 +267,20 @@ object LDDPOptionsForm: TLDDPOptionsForm
             Caption = 'Only perform rounding when using the auto round function'
             TabOrder = 2
           end
-          object seCustomPollInterval: TJvValidateEdit
+          object seCustomPollInterval: TFloatSpinEdit
             Left = 179
             Top = 78
             Width = 81
-            Height = 21
-            CriticalPoints.MinValue = 0.100000000000000000
-            CriticalPoints.MaxValueIncluded = False
-            CriticalPoints.MinValueIncluded = True
-            TrimDecimals = True
-            DisplayFormat = dfFloat
+            MaxValue = 1000000
+            MinValue = 0.1
             DecimalPlaces = 2
-            EditText = '0.50'
+            Value = 0.5
             TabOrder = 3
           end
           object ColorSortOption: TComboBox
             Left = 179
             Top = 105
             Width = 145
-            Height = 21
             Style = csDropDownList
             ItemIndex = 0
             TabOrder = 4
@@ -334,7 +294,6 @@ object LDDPOptionsForm: TLDDPOptionsForm
             Left = 179
             Top = 0
             Width = 145
-            Height = 21
             Style = csDropDownList
             ItemIndex = 3
             TabOrder = 0
@@ -358,7 +317,6 @@ object LDDPOptionsForm: TLDDPOptionsForm
             Left = 179
             Top = 27
             Width = 145
-            Height = 21
             Style = csDropDownList
             ItemIndex = 3
             TabOrder = 1
@@ -407,21 +365,18 @@ object LDDPOptionsForm: TLDDPOptionsForm
             Left = 59
             Top = 1
             Width = 203
-            Height = 21
             TabOrder = 0
           end
           object edUserName: TEdit
             Left = 124
             Top = 28
             Width = 138
-            Height = 21
             TabOrder = 1
           end
           object edEmail: TEdit
             Left = 59
             Top = 55
             Width = 203
-            Height = 21
             TabOrder = 2
           end
         end
@@ -437,87 +392,71 @@ object LDDPOptionsForm: TLDDPOptionsForm
             Caption = 'Fine Grid Settings'
             TabOrder = 2
             object Label13: TLabel
-              Left = 11
-              Top = 20
+              Left = 9
+              Top = 6
               Width = 32
               Height = 13
               Caption = 'X Step'
             end
             object Label14: TLabel
-              Left = 98
-              Top = 20
+              Left = 96
+              Top = 6
               Width = 32
               Height = 13
               Caption = 'Y Step'
             end
             object Label16: TLabel
-              Left = 185
-              Top = 20
+              Left = 183
+              Top = 6
               Width = 32
               Height = 13
               Caption = 'Z Step'
             end
             object Label18: TLabel
-              Left = 272
-              Top = 20
+              Left = 270
+              Top = 6
               Width = 70
               Height = 13
               Caption = 'Rotation Angle'
             end
-            object seGridFineX: TJvValidateEdit
-              Left = 11
-              Top = 39
+            object seGridFineX: TFloatSpinEdit
+              Left = 9
+              Top = 25
               Width = 81
-              Height = 21
-              CriticalPoints.MinValue = 0.100000000000000000
-              CriticalPoints.MaxValueIncluded = False
-              CriticalPoints.MinValueIncluded = True
-              TrimDecimals = True
-              DisplayFormat = dfFloat
+              MaxValue = 1000000
+              MinValue = 0.1
               DecimalPlaces = 2
-              EditText = '1'
+              Value = 1
               TabOrder = 0
             end
-            object seGridFineY: TJvValidateEdit
-              Left = 98
-              Top = 39
+            object seGridFineY: TFloatSpinEdit
+              Left = 96
+              Top = 25
               Width = 81
-              Height = 21
-              CriticalPoints.MinValue = 0.100000000000000000
-              CriticalPoints.MaxValueIncluded = False
-              CriticalPoints.MinValueIncluded = True
-              TrimDecimals = True
-              DisplayFormat = dfFloat
+              MaxValue = 1000000
+              MinValue = 0.1
               DecimalPlaces = 2
-              EditText = '1'
+              Value = 1
               TabOrder = 1
             end
-            object seGridFineZ: TJvValidateEdit
-              Left = 185
-              Top = 39
+            object seGridFineZ: TFloatSpinEdit
+              Left = 183
+              Top = 25
               Width = 81
-              Height = 21
-              CriticalPoints.MinValue = 0.100000000000000000
-              CriticalPoints.MaxValueIncluded = False
-              CriticalPoints.MinValueIncluded = True
-              TrimDecimals = True
-              DisplayFormat = dfFloat
+              MaxValue = 1000000
+              MinValue = 0.1
               DecimalPlaces = 2
-              EditText = '1'
+              Value = 1
               TabOrder = 2
             end
-            object seGridFineAngle: TJvValidateEdit
-              Left = 272
-              Top = 39
+            object seGridFineAngle: TFloatSpinEdit
+              Left = 270
+              Top = 25
               Width = 81
-              Height = 21
-              CriticalPoints.MinValue = 0.100000000000000000
-              CriticalPoints.MaxValueIncluded = False
-              CriticalPoints.MinValueIncluded = True
-              TrimDecimals = True
-              DisplayFormat = dfFloat
+              MaxValue = 1000000
+              MinValue = 0.1
               DecimalPlaces = 2
-              EditText = '10'
+              Value = 10
               TabOrder = 3
             end
           end
@@ -530,87 +469,71 @@ object LDDPOptionsForm: TLDDPOptionsForm
             Caption = 'Medium Grid Settings'
             TabOrder = 1
             object Label20: TLabel
-              Left = 11
-              Top = 20
+              Left = 9
+              Top = 6
               Width = 32
               Height = 13
               Caption = 'X Step'
             end
             object Label21: TLabel
-              Left = 98
-              Top = 20
+              Left = 96
+              Top = 6
               Width = 32
               Height = 13
               Caption = 'Y Step'
             end
             object Label22: TLabel
-              Left = 185
-              Top = 20
+              Left = 183
+              Top = 6
               Width = 32
               Height = 13
               Caption = 'Z Step'
             end
             object Label23: TLabel
-              Left = 272
-              Top = 20
+              Left = 270
+              Top = 6
               Width = 70
               Height = 13
               Caption = 'Rotation Angle'
             end
-            object seGridMediumX: TJvValidateEdit
-              Left = 11
-              Top = 39
+            object seGridMediumX: TFloatSpinEdit
+              Left = 9
+              Top = 25
               Width = 81
-              Height = 21
-              CriticalPoints.MinValue = 0.100000000000000000
-              CriticalPoints.MaxValueIncluded = False
-              CriticalPoints.MinValueIncluded = True
-              TrimDecimals = True
-              DisplayFormat = dfFloat
+              MaxValue = 1000000
+              MinValue = 0.1
               DecimalPlaces = 2
-              EditText = '5'
+              Value = 5
               TabOrder = 0
             end
-            object seGridMediumY: TJvValidateEdit
-              Left = 98
-              Top = 39
+            object seGridMediumY: TFloatSpinEdit
+              Left = 96
+              Top = 25
               Width = 81
-              Height = 21
-              CriticalPoints.MinValue = 0.100000000000000000
-              CriticalPoints.MaxValueIncluded = False
-              CriticalPoints.MinValueIncluded = True
-              TrimDecimals = True
-              DisplayFormat = dfFloat
+              MaxValue = 1000000
+              MinValue = 0.1
               DecimalPlaces = 2
-              EditText = '5'
+              Value = 5
               TabOrder = 1
             end
-            object seGridMediumZ: TJvValidateEdit
-              Left = 185
-              Top = 39
+            object seGridMediumZ: TFloatSpinEdit
+              Left = 183
+              Top = 25
               Width = 81
-              Height = 21
-              CriticalPoints.MinValue = 0.100000000000000000
-              CriticalPoints.MaxValueIncluded = False
-              CriticalPoints.MinValueIncluded = True
-              TrimDecimals = True
-              DisplayFormat = dfFloat
+              MaxValue = 1000000
+              MinValue = 0.1
               DecimalPlaces = 2
-              EditText = '5'
+              Value = 5
               TabOrder = 2
             end
-            object seGridMediumAngle: TJvValidateEdit
-              Left = 272
-              Top = 39
+            object seGridMediumAngle: TFloatSpinEdit
+              Left = 270
+              Top = 25
               Width = 81
-              Height = 21
-              CriticalPoints.MinValue = 0.100000000000000000
-              CriticalPoints.MaxValueIncluded = False
-              CriticalPoints.MinValueIncluded = True
-              TrimDecimals = True
-              DisplayFormat = dfFloat
+              MaxValue = 1000000
+              MinValue = 0.1
               DecimalPlaces = 2
-              EditText = '45'
+              Value = 45
               TabOrder = 3
             end
           end
@@ -623,87 +546,71 @@ object LDDPOptionsForm: TLDDPOptionsForm
             Caption = 'Coarse Grid Settings'
             TabOrder = 0
             object Label24: TLabel
-              Left = 11
-              Top = 20
+              Left = 9
+              Top = 6
               Width = 32
               Height = 13
               Caption = 'X Step'
             end
             object Label25: TLabel
-              Left = 98
-              Top = 20
+              Left = 96
+              Top = 6
               Width = 32
               Height = 13
               Caption = 'Y Step'
             end
             object Label26: TLabel
-              Left = 185
-              Top = 20
+              Left = 183
+              Top = 6
               Width = 32
               Height = 13
               Caption = 'Z Step'
             end
             object Label27: TLabel
-              Left = 272
-              Top = 20
+              Left = 270
+              Top = 6
               Width = 70
               Height = 13
               Caption = 'Rotation Angle'
             end
-            object seGridCoarseX: TJvValidateEdit
-              Left = 11
-              Top = 39
+            object seGridCoarseX: TFloatSpinEdit
+              Left = 9
+              Top = 25
               Width = 81
-              Height = 21
-              CriticalPoints.MinValue = 0.100000000000000000
-              CriticalPoints.MaxValueIncluded = False
-              CriticalPoints.MinValueIncluded = True
-              TrimDecimals = True
-              DisplayFormat = dfFloat
+              MaxValue = 1000000
+              MinValue = 0.1
               DecimalPlaces = 2
-              EditText = '10'
+              Value = 10
               TabOrder = 0
             end
-            object seGridCoarseY: TJvValidateEdit
-              Left = 98
-              Top = 39
+            object seGridCoarseY: TFloatSpinEdit
+              Left = 96
+              Top = 25
               Width = 81
-              Height = 21
-              CriticalPoints.MinValue = 0.100000000000000000
-              CriticalPoints.MaxValueIncluded = False
-              CriticalPoints.MinValueIncluded = True
-              TrimDecimals = True
-              DisplayFormat = dfFloat
+              MaxValue = 1000000
+              MinValue = 0.1
               DecimalPlaces = 2
-              EditText = '10'
+              Value = 10
               TabOrder = 1
             end
-            object seGridCoarseZ: TJvValidateEdit
-              Left = 185
-              Top = 39
+            object seGridCoarseZ: TFloatSpinEdit
+              Left = 183
+              Top = 25
               Width = 81
-              Height = 21
-              CriticalPoints.MinValue = 0.100000000000000000
-              CriticalPoints.MaxValueIncluded = False
-              CriticalPoints.MinValueIncluded = True
-              TrimDecimals = True
-              DisplayFormat = dfFloat
+              MaxValue = 1000000
+              MinValue = 0.1
               DecimalPlaces = 2
-              EditText = '10'
+              Value = 10
               TabOrder = 2
             end
-            object seGridCoarseAngle: TJvValidateEdit
-              Left = 272
-              Top = 39
+            object seGridCoarseAngle: TFloatSpinEdit
+              Left = 270
+              Top = 25
               Width = 81
-              Height = 21
-              CriticalPoints.MinValue = 0.100000000000000000
-              CriticalPoints.MaxValueIncluded = False
-              CriticalPoints.MinValueIncluded = True
-              TrimDecimals = True
-              DisplayFormat = dfFloat
+              MaxValue = 1000000
+              MinValue = 0.1
               DecimalPlaces = 2
-              EditText = '90'
+              Value = 90
               TabOrder = 3
             end
           end
@@ -716,87 +623,71 @@ object LDDPOptionsForm: TLDDPOptionsForm
             Caption = 'Custom Grid Settings'
             TabOrder = 3
             object Label31: TLabel
-              Left = 11
-              Top = 20
+              Left = 9
+              Top = 6
               Width = 32
               Height = 13
               Caption = 'X Step'
             end
             object Label32: TLabel
-              Left = 98
-              Top = 20
+              Left = 96
+              Top = 6
               Width = 32
               Height = 13
               Caption = 'Y Step'
             end
             object Label33: TLabel
-              Left = 185
-              Top = 20
+              Left = 183
+              Top = 6
               Width = 32
               Height = 13
               Caption = 'Z Step'
             end
             object Label34: TLabel
-              Left = 272
-              Top = 20
+              Left = 270
+              Top = 6
               Width = 70
               Height = 13
               Caption = 'Rotation Angle'
             end
-            object seGridCustomX: TJvValidateEdit
-              Left = 11
-              Top = 39
+            object seGridCustomX: TFloatSpinEdit
+              Left = 9
+              Top = 25
               Width = 81
-              Height = 21
-              CriticalPoints.MinValue = 0.100000000000000000
-              CriticalPoints.MaxValueIncluded = False
-              CriticalPoints.MinValueIncluded = True
-              TrimDecimals = True
-              DisplayFormat = dfFloat
+              MaxValue = 1000000
+              MinValue = 0.1
               DecimalPlaces = 2
-              EditText = '1'
+              Value = 1
               TabOrder = 0
             end
-            object seGridCustomY: TJvValidateEdit
-              Left = 98
-              Top = 39
+            object seGridCustomY: TFloatSpinEdit
+              Left = 96
+              Top = 25
               Width = 81
-              Height = 21
-              CriticalPoints.MinValue = 0.100000000000000000
-              CriticalPoints.MaxValueIncluded = False
-              CriticalPoints.MinValueIncluded = True
-              TrimDecimals = True
-              DisplayFormat = dfFloat
+              MaxValue = 1000000
+              MinValue = 0.1
               DecimalPlaces = 2
-              EditText = '1'
+              Value = 1
               TabOrder = 1
             end
-            object seGridCustomZ: TJvValidateEdit
-              Left = 185
-              Top = 39
+            object seGridCustomZ: TFloatSpinEdit
+              Left = 183
+              Top = 25
               Width = 81
-              Height = 21
-              CriticalPoints.MinValue = 0.100000000000000000
-              CriticalPoints.MaxValueIncluded = False
-              CriticalPoints.MinValueIncluded = True
-              TrimDecimals = True
-              DisplayFormat = dfFloat
+              MaxValue = 1000000
+              MinValue = 0.1
               DecimalPlaces = 2
-              EditText = '1'
+              Value = 1
               TabOrder = 2
             end
-            object seGridCustomAngle: TJvValidateEdit
-              Left = 272
-              Top = 39
+            object seGridCustomAngle: TFloatSpinEdit
+              Left = 270
+              Top = 25
               Width = 81
-              Height = 21
-              CriticalPoints.MinValue = 0.100000000000000000
-              CriticalPoints.MaxValueIncluded = False
-              CriticalPoints.MinValueIncluded = True
-              TrimDecimals = True
-              DisplayFormat = dfFloat
+              MaxValue = 1000000
+              MinValue = 0.1
               DecimalPlaces = 2
-              EditText = '10'
+              Value = 10
               TabOrder = 3
             end
           end
@@ -911,7 +802,6 @@ object LDDPOptionsForm: TLDDPOptionsForm
           Height = 33
           Caption = 'Import From MLCad'
           TabOrder = 2
-          WordWrap = True
           OnClick = btnMLCadPathImportClick
         end
         object btnDeleteInvalidPaths: TButton
@@ -921,7 +811,6 @@ object LDDPOptionsForm: TLDDPOptionsForm
           Height = 33
           Caption = 'Delete Invald Paths'
           TabOrder = 3
-          WordWrap = True
           OnClick = btnDeleteInvalidPathsClick
         end
         object btnDeletePath: TButton
@@ -954,13 +843,11 @@ object LDDPOptionsForm: TLDDPOptionsForm
           TabOrder = 6
           OnClick = btnAddPathClick
         end
-        object edSearchPath: TJvDirectoryEdit
+        object edSearchPath: TDirectoryEdit
           Left = 6
           Top = 45
           Width = 561
-          Height = 21
-          DialogKind = dkWin32
-          DialogText = 'Choose Path'
+          DialogTitle = 'Choose Path'
           TabOrder = 7
           OnChange = edSearchPathChange
         end
@@ -979,40 +866,39 @@ object LDDPOptionsForm: TLDDPOptionsForm
         Caption = 'Color Bar Colors'
         TabOrder = 0
         object shpColor: TShape
-          Left = 144
-          Top = 32
+          Left = 142
+          Top = 18
           Width = 73
           Height = 57
           Brush.Color = clBtnFace
         end
         object Label15: TLabel
-          Left = 144
-          Top = 16
+          Left = 142
+          Top = 2
           Width = 24
           Height = 13
           Caption = 'Color'
         end
         object lbColorNumber: TLabel
-          Left = 145
-          Top = 197
+          Left = 143
+          Top = 183
           Width = 64
           Height = 13
           Caption = 'Color Number'
           Enabled = False
         end
         object lbxColors: TListBox
-          Left = 2
-          Top = 15
+          Left = 0
+          Top = 1
           Width = 137
           Height = 303
           Align = alLeft
-          ItemHeight = 13
           TabOrder = 0
           OnClick = lbxColorsClick
         end
         object btnColorSelect: TButton
-          Left = 145
-          Top = 120
+          Left = 143
+          Top = 106
           Width = 73
           Height = 25
           Caption = 'Custom Color'
@@ -1021,32 +907,26 @@ object LDDPOptionsForm: TLDDPOptionsForm
           OnClick = btnColorSelectClick
         end
         object edColorName: TLabeledEdit
-          Left = 145
-          Top = 170
+          Left = 143
+          Top = 156
           Width = 105
-          Height = 21
-          EditLabel.Width = 55
-          EditLabel.Height = 13
           EditLabel.Caption = 'Color Name'
           Enabled = False
           TabOrder = 2
           OnChange = edColorNameChange
         end
-        object edColorNumber: TJvValidateEdit
-          Left = 145
-          Top = 216
+        object edColorNumber: TSpinEdit
+          Left = 143
+          Top = 202
           Width = 105
-          Height = 21
-          CriticalPoints.MaxValueIncluded = False
-          CriticalPoints.MinValueIncluded = False
-          EditText = '0'
+          Value = 0
           Enabled = False
           TabOrder = 3
           OnChange = edColorNameChange
         end
         object btnColorRestore: TBitBtn
-          Left = 416
-          Top = 16
+          Left = 414
+          Top = 2
           Width = 113
           Height = 25
           Caption = '&Restore Defaults'
@@ -1096,15 +976,11 @@ object LDDPOptionsForm: TLDDPOptionsForm
           TabOrder = 4
           OnClick = btnColorRestoreClick
         end
-        object ColorBarCombo: TJvColorComboBox
-          Left = 145
-          Top = 94
+        object ColorBarCombo: TColorBox
+          Style = []
+          Left = 143
+          Top = 80
           Width = 145
-          Height = 20
-          ColorDialogText = 'Custom...'
-          DroppedDownWidth = 145
-          NewColorText = 'Custom'
-          Options = [coText]
           Enabled = False
           TabOrder = 5
           OnChange = ColorBarComboChange
@@ -1123,8 +999,8 @@ object LDDPOptionsForm: TLDDPOptionsForm
         Caption = 'User Defined Program Configuration'
         TabOrder = 0
         object rgStyle: TRadioGroup
-          Left = 2
-          Top = 257
+          Left = 0
+          Top = 243
           Width = 357
           Height = 61
           Align = alBottom
@@ -1139,8 +1015,8 @@ object LDDPOptionsForm: TLDDPOptionsForm
           OnClick = edExternalNameChange
         end
         object Panel2: TPanel
-          Left = 2
-          Top = 145
+          Left = 0
+          Top = 131
           Width = 207
           Height = 112
           Align = alLeft
@@ -1152,9 +1028,6 @@ object LDDPOptionsForm: TLDDPOptionsForm
             Width = 207
             Height = 112
             Align = alClient
-            BevelEdges = []
-            BevelInner = bvNone
-            BevelOuter = bvNone
             BorderStyle = bsNone
             Color = clBtnFace
             Lines.Strings = (
@@ -1169,12 +1042,11 @@ object LDDPOptionsForm: TLDDPOptionsForm
           end
         end
         object Panel3: TPanel
-          Left = 2
-          Top = 15
+          Left = 0
+          Top = 1
           Width = 357
           Height = 130
           Align = alTop
-          BevelEdges = []
           BevelOuter = bvNone
           TabOrder = 2
           object Label19: TLabel
@@ -1208,7 +1080,6 @@ object LDDPOptionsForm: TLDDPOptionsForm
             Left = 88
             Top = 0
             Width = 265
-            Height = 21
             TabOrder = 0
             OnChange = edExternalNameChange
           end
@@ -1216,7 +1087,6 @@ object LDDPOptionsForm: TLDDPOptionsForm
             Left = 88
             Top = 54
             Width = 265
-            Height = 21
             TabOrder = 1
             OnChange = edExternalNameChange
           end
@@ -1238,26 +1108,22 @@ object LDDPOptionsForm: TLDDPOptionsForm
             TabOrder = 3
             OnClick = edExternalNameChange
           end
-          object edExternal: TJvFilenameEdit
+          object edExternal: TFileNameEdit
             Left = 89
             Top = 27
             Width = 237
-            Height = 21
-            OnBeforeDialog = edExternalBeforeDialog
             Filter = 'Executibles (*.*)|*.exe'
-            DialogOptions = [ofHideReadOnly, ofPathMustExist, ofFileMustExist]
             DialogTitle = 'Select Program Location'
             TabOrder = 4
             OnChange = edExternalNameChange
           end
         end
         object Panel4: TPanel
-          Left = 209
-          Top = 145
+          Left = 207
+          Top = 131
           Width = 150
           Height = 112
           Align = alClient
-          BevelEdges = []
           BevelOuter = bvNone
           Caption = 'Panel4'
           TabOrder = 3
@@ -1289,7 +1155,6 @@ object LDDPOptionsForm: TLDDPOptionsForm
         Width = 225
         Height = 320
         Align = alClient
-        ItemHeight = 13
         TabOrder = 1
         OnClick = lbxExternalClick
         OnDblClick = lbxExternalDblClick
@@ -1307,32 +1172,31 @@ object LDDPOptionsForm: TLDDPOptionsForm
         Caption = 'Style Options'
         TabOrder = 0
         object Label17: TLabel
-          Left = 151
-          Top = 139
+          Left = 149
+          Top = 125
           Width = 85
           Height = 13
           Caption = 'Background Color'
         end
         object Label9: TLabel
-          Left = 151
-          Top = 92
+          Left = 149
+          Top = 78
           Width = 81
           Height = 13
           Caption = 'Foreground Color'
         end
         object Label35: TLabel
-          Left = 151
-          Top = 46
+          Left = 149
+          Top = 32
           Width = 20
           Height = 13
           Caption = 'Size'
         end
         object AttrList: TListBox
-          Left = 8
-          Top = 16
+          Left = 6
+          Top = 2
           Width = 137
           Height = 252
-          ItemHeight = 13
           Items.Strings = (
             '0'
             '1'
@@ -1357,8 +1221,8 @@ object LDDPOptionsForm: TLDDPOptionsForm
           OnClick = AttrListClick
         end
         object BackColor: TColorBox
-          Left = 151
-          Top = 158
+          Left = 149
+          Top = 144
           Width = 145
           Height = 22
           Style = [cbStandardColors, cbExtendedColors, cbSystemColors, cbIncludeNone, cbCustomColor, cbPrettyNames]
@@ -1366,8 +1230,8 @@ object LDDPOptionsForm: TLDDPOptionsForm
           OnClick = ValueChange
         end
         object ForeColor: TColorBox
-          Left = 151
-          Top = 111
+          Left = 149
+          Top = 97
           Width = 145
           Height = 22
           Style = [cbStandardColors, cbExtendedColors, cbSystemColors, cbIncludeNone, cbCustomColor, cbPrettyNames]
@@ -1375,15 +1239,15 @@ object LDDPOptionsForm: TLDDPOptionsForm
           OnClick = ValueChange
         end
         object GroupBox4: TGroupBox
-          Left = 151
-          Top = 186
+          Left = 149
+          Top = 172
           Width = 145
           Height = 82
           Caption = 'Text Attributes'
           TabOrder = 3
           object cbItalic: TCheckBox
-            Left = 3
-            Top = 39
+            Left = 1
+            Top = 25
             Width = 97
             Height = 17
             Caption = 'Italic'
@@ -1391,8 +1255,8 @@ object LDDPOptionsForm: TLDDPOptionsForm
             OnClick = ValueChange
           end
           object cbUnderline: TCheckBox
-            Left = 3
-            Top = 62
+            Left = 1
+            Top = 48
             Width = 97
             Height = 17
             Caption = 'Underline'
@@ -1400,8 +1264,8 @@ object LDDPOptionsForm: TLDDPOptionsForm
             OnClick = ValueChange
           end
           object cbBold: TCheckBox
-            Left = 3
-            Top = 16
+            Left = 1
+            Top = 2
             Width = 97
             Height = 17
             Caption = 'Bold'
@@ -1409,31 +1273,18 @@ object LDDPOptionsForm: TLDDPOptionsForm
             OnClick = ValueChange
           end
         end
-        object FontBox: TJvFontComboBox
-          Left = 151
-          Top = 16
+        object FontBox: TComboBox
+          Style = csDropDownList
+          Left = 149
+          Top = 2
           Width = 145
-          Height = 23
-          DroppedDownWidth = 145
-          MaxMRUCount = 0
-          FontName = 'Courier New'
-          Font.Charset = DEFAULT_CHARSET
-          Font.Color = clWindowText
-          Font.Height = -13
-          Font.Name = 'Courier New'
-          Font.Style = []
-          ItemIndex = 10
-          Options = [foAnsiOnly, foTrueTypeOnly, foScalableOnly, foWysiWyg]
-          ParentFont = False
-          Sorted = False
           TabOrder = 4
           OnClick = ValueChange
         end
         object FontSize: TComboBox
-          Left = 151
-          Top = 65
+          Left = 149
+          Top = 51
           Width = 145
-          Height = 21
           Style = csDropDownList
           ItemIndex = 2
           TabOrder = 5
@@ -1462,9 +1313,6 @@ object LDDPOptionsForm: TLDDPOptionsForm
     Align = alBottom
     BevelOuter = bvNone
     TabOrder = 1
-    DesignSize = (
-      594
-      37)
     object BitBtn1: TBitBtn
       Left = 387
       Top = 6
@@ -1721,10 +1569,9 @@ object LDDPOptionsForm: TLDDPOptionsForm
       000000000000}
   end
   object FontDialog1: TFontDialog
-    Font.Charset = DEFAULT_CHARSET
     Font.Color = clWindowText
     Font.Height = -11
-    Font.Name = 'Tahoma'
+    Font.Name = 'default'
     Font.Style = []
     Options = [fdAnsiOnly, fdTrueTypeOnly, fdFixedPitchOnly, fdForceFontExist, fdNoVectorFonts, fdWysiwyg, fdScalableOnly]
     Left = 168

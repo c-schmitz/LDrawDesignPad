@@ -20,7 +20,7 @@ unit SortDlg;
 interface
 
 uses
-  Windows, Messages, SysUtils, Variants, Classes, Graphics, Controls, Forms,
+  SysUtils, Variants, Classes, Graphics, Controls, Forms,
   Dialogs, StdCtrls, Buttons, ExtCtrls;
 
 type
@@ -52,7 +52,7 @@ var
 implementation
 
 uses DATBase, DATModel, DATUtils, MainFrm, commonprocs;
-{$R *.dfm}
+{$R *.lfm}
 
 
 procedure TLDDPSortDlg.btnOKClick(Sender: TObject);
