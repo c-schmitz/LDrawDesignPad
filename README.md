@@ -22,8 +22,7 @@ the viewers and tools you already use with a single click.
 
 This repository is the complete history of LDDP, migrated from the project's Subversion
 repository on SourceForge. Development there ran from April 2003 to November 2011; the
-last version in the tree is **2.1.0**. See [About this repository](#about-this-repository)
-for the details of the migration.
+last version in the tree is **2.1.0**.
 
 ## Screenshots
 
@@ -169,22 +168,6 @@ The original readme thanks:
 - **Willy Tschager** – primary beta tester, color palette updates
 - **Anders Isaksson** (testing), **Kevin Clague** (inspiration) and
   **Stephan Schonberg** (former project contributor)
-
-## About this repository
-
-The history was converted from `https://svn.code.sf.net/p/lddp/code` with `git svn`.
-Before Subversion, the project used CVS, which is why the oldest commits mention
-`cvs2svn`.
-
-- All 388 Subversion revisions are here, with their original dates and messages.
-- `main` is the former `trunk`.
-- The `GNU` branch and the `pre15` tag are carried over as they were. They hold the
-  first check-in of the 1.5 sources from May 2003 and share no history with `main`.
-- Authors appear under their SourceForge user names, except for Carsten Schmitz, whose
-  commits are mapped to his GitHub account.
-- The Subversion `svn:ignore` properties and one empty directory
-  (`Current Build/Plugins`) are not represented, because git has no equivalent of the
-  first and cannot store the second.
 
 ## License
 
