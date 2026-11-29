@@ -46,8 +46,13 @@ begin
 end;
 
 function StripEndingCRLF(const str: string): string;
+// Remove the line break at the end of a text, whatever kind it is
 begin
-  Result := Copy(str, 0, Length(str)-2);
+  Result := str;
+  if (Result <> '') and (Result[Length(Result)] = #10) then
+    SetLength(Result, Length(Result) - 1);
+  if (Result <> '') and (Result[Length(Result)] = #13) then
+    SetLength(Result, Length(Result) - 1);
 end;
 
 function IsBlankLine(const line: string): Boolean;
@@ -70,11 +75,11 @@ end;
 
 function LDDPCreateDATModel: TDATModel;
 begin
-  if LDDPMain.editor.LDDPOptions.OnlyRoundDuringAutoRound then
+  if LDDPMain.Options.OnlyRoundDuringAutoRound then
     Result := TDATModel.Create
   else
-    Result := CreateDATModel(LDDPMain.editor.LDDPOptions.PositionDecAcc,
-                             LDDPMain.editor.LDDPOptions.RotationDecAcc);
+    Result := CreateDATModel(LDDPMain.Options.PositionDecAcc,
+                             LDDPMain.Options.RotationDecAcc);
 end;
 
 end.

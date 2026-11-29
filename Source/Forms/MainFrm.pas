@@ -20,20 +20,19 @@ unit MainFrm;
 interface
 
 uses
-  Vcl.Dialogs, Vcl.ExtCtrls, Vcl.Menus, Vcl.ImgList, Vcl.Controls, Vcl.StdActns,
-  System.Classes, Vcl.ActnList, Vcl.ComCtrls, Vcl.ToolWin, Winapi.Windows,
-  Vcl.Graphics, Vcl.Forms, Winapi.Messages, System.SysUtils, System.Types,
-  Vcl.StdCtrls, Vcl.AppEvnts, DScintilla, DScintillaCustom, ScintillaLDDP,
-  Vcl.Buttons, Generics.Collections, Vcl.Tabs, LDDPHelperTypes;
+  Dialogs, ExtCtrls, Menus, ImgList, Controls, Classes, ActnList, ComCtrls,
+  LCLType, LCLIntf, Graphics, Forms, SysUtils, Types, StdCtrls, Buttons,
+  Generics.Collections, SynEdit, SynEditTypes, SynHighlighterLDraw,
+  LDDPEditor, lddpoptions, LDDPHelperTypes;
 
 type
   TLDDPMain = class(TForm)
     acCommentBlock: TAction;
     acCommentBlock1: TMenuItem;
     acDecIndent: TAction;
-    acEditCopy: TEditCopy;
-    acEditCut: TEditCut;
-    acEditPaste: TEditPaste;
+    acEditCopy: TAction;
+    acEditCut: TAction;
+    acEditPaste: TAction;
     acFileExit: TAction;
     acFileNew: TAction;
     acFileRevert: TAction;
@@ -61,7 +60,7 @@ type
     acUserDefined: TAction;
     btPolling: TToolButton;
     ChangeColor1: TMenuItem;
-    ControlBar1: TControlBar;
+    ControlBar1: TCoolBar;
     Cut1: TMenuItem;
     pmuEditing: TMenuItem;
     pmuExternalPrograms: TMenuItem;
@@ -359,7 +358,7 @@ type
     acFindUp: TAction;
     acFindReset: TAction;
     acFindClose: TAction;
-    ControlBar2: TControlBar;
+    ControlBar2: TPanel;
     FindToolbar: TToolBar;
     FindComboBox: TComboBox;
     ToolButton3: TToolButton;
@@ -368,7 +367,6 @@ type
     ToolButton34: TToolButton;
     ToolButton39: TToolButton;
     ToolButton30: TToolButton;
-    editor: TScintillaLDDP;
     DocTabBar: TTabControl;
     ToolButton40: TToolButton;
     acMoveGridCustom: TAction;
@@ -457,23 +455,33 @@ type
     procedure acPollToSelectedLineExecute(Sender: TObject);
     procedure acPollOnDemandExecute(Sender: TObject);
     procedure acMoveSnapToGridExecute(Sender: TObject);
-    procedure editorMouseDown(Sender: TObject; Button: TMouseButton;
-      Shift: TShiftState; X, Y: Integer);
-    procedure editorDblClick(Sender: TObject);
     procedure acFindDownExecute(Sender: TObject);
     procedure acFindUpExecute(Sender: TObject);
     procedure acFindResetExecute(Sender: TObject);
     procedure acFindCloseExecute(Sender: TObject);
     procedure DocTabBarChange(Sender: TObject);
-    procedure editorUpdateUI(Sender: TObject; updated: Integer);
+    procedure FormDestroy(Sender: TObject);
+    procedure FormDropFiles(Sender: TObject; const FileNames: array of string);
     procedure acMoveGridCustomExecute(Sender: TObject);
     procedure FormActivate(Sender: TObject);
 
   private
     Initialized: Boolean;
-    OfficialFiles, Metas: string;
+    Closing: Boolean;
+    UpdatingUI: Boolean;
+    Metas: string;
+    SearchOptions: TSynSearchOptions;
 
     procedure LoadPlugins;
+    function CreateEditor: TLDDPEditor;
+    procedure ActivateDoc(Index: Integer);
+    procedure SelectDoc(Index: Integer);
+    procedure UpdateUI;
+    procedure CheckExternalChanges;
+    procedure SetToolbarVisible(Toolbar: TToolBar; AVisible: Boolean);
+    procedure editorStatusChange(Sender: TObject; Changes: TSynStatusChanges);
+    procedure editorReplaceText(Sender: TObject; const ASearch, AReplace: string;
+      Line, Column: Integer; var ReplaceAction: TSynReplaceAction);
 
   protected
     procedure AppInitialize;
@@ -488,7 +496,12 @@ type
   public
     PluginActionList: TActionList;
     DocPointerList: TList<PEditorDoc>;
+    // The program options. Every editor shares this one object
+    Options: TLDDPOptions;
+    LDrawSyn: TSynLDrawSyn;
     strChangedCompleteText, strChangedSelText: string;
+    // The editor of the active document, nil when no document is open
+    function editor: TLDDPEditor;
     procedure OpenFile(filename: string; Revert: Boolean = false);
     procedure CloseFile(DocNumber: Integer);
     procedure SaveFile(DocNumber: Integer);
@@ -506,33 +519,103 @@ var
 
 implementation
 
-{$R *.dfm}
+{$R *.lfm}
 
 uses
   AboutDlg, BezWindow, SortDlg, Splash, ColorReplaceFrm,
-  SubpartForm, windowsspecific, OptionsFrm, Winapi.ShellAPI,
-  DATModel, DATUtils, DATCheck, DATErrorFix, lddpoptions,
-  System.StrUtils, System.IniFiles, DATColour, ReplaceDlg, commonprocs,
-  DScintillaTypes, DATBase;
+  SubpartForm, platformspecific, OptionsFrm, FileUtil, Math,
+  DATModel, DATUtils, DATCheck, DATErrorFix,
+  StrUtils, IniFiles, DATColour, ReplaceDlg, commonprocs,
+  LCLProc, DATBase;
+
+// Document handling
+
+function TLDDPMain.editor: TLDDPEditor;
+begin
+  if Assigned(DocPointerList) and (DocTabBar.TabIndex >= 0) and
+     (DocTabBar.TabIndex < DocPointerList.Count) then
+    Result := DocPointerList[DocTabBar.TabIndex]^.Editor
+  else
+    Result := nil;
+end;
+
+function TLDDPMain.CreateEditor: TLDDPEditor;
+// Every document has an editor of its own. Only the active one is visible
+begin
+  Result := TLDDPEditor.Create(Self);
+  Result.Visible := False;
+  Result.Parent := DocTabBar;
+  Result.Align := alClient;
+  Result.BorderStyle := bsNone;
+  Result.LDDPOptions := Options;
+  Result.Highlighter := LDrawSyn;
+  Result.PopupMenu := EditorPopupMenu;
+  Result.OnStatusChange := editorStatusChange;
+  Result.OnReplaceText := editorReplaceText;
+  Result.SetEditorOptions;
+  if acMoveGridFine.Checked then
+    Result.GridSetting := gsFine
+  else if acMoveGridMedium.Checked then
+    Result.GridSetting := gsMedium
+  else if acMoveGridCustom.Checked then
+    Result.GridSetting := gsCustom
+  else
+    Result.GridSetting := gsCoarse;
+end;
+
+procedure TLDDPMain.ActivateDoc(Index: Integer);
+// Show the editor of the given document and hide all others
+var
+  i: Integer;
+
+begin
+  for i := 0 to DocPointerList.Count - 1 do
+    DocPointerList[i]^.Editor.Visible := i = Index;
+  if Assigned(editor) and Visible and editor.CanFocus then
+    editor.SetFocus;
+  UpdateUI;
+end;
+
+procedure TLDDPMain.SelectDoc(Index: Integer);
+// Make the given document the active one
+begin
+  if (Index < 0) or (Index >= DocPointerList.Count) then
+    Exit;
+  if DocTabBar.TabIndex <> Index then
+    DocTabBar.TabIndex := Index;
+  ActivateDoc(Index);
+end;
+
+procedure TLDDPMain.SetToolbarVisible(Toolbar: TToolBar; AVisible: Boolean);
+// Show or hide a toolbar together with the band that holds it
+var
+  i: Integer;
+
+begin
+  Toolbar.Visible := AVisible;
+  for i := 0 to ControlBar1.Bands.Count - 1 do
+    if ControlBar1.Bands[i].Control = Toolbar then
+      ControlBar1.Bands[i].Visible := AVisible;
+end;
 
 // General Editor Actions
 
 procedure TLDDPMain.acEditCutExecute(Sender: TObject);
 // Cut text
 begin
-  editor.Cut;
+  editor.CutToClipboard;
 end;
 
 procedure TLDDPMain.acEditCopyExecute(Sender: TObject);
 // Copy text
 begin
-  editor.Copy;
+  editor.CopyToClipboard;
 end;
 
 procedure TLDDPMain.acEditPasteExecute(Sender: TObject);
 // Paste text
 begin
-  editor.Paste;
+  editor.PasteFromClipboard;
 end;
 
 procedure TLDDPMain.acUndoExecute(Sender: TObject);
@@ -567,21 +650,21 @@ var
 begin
   HeaderText := '0 Part name'+ #13#10 +
                 '0 Name: ' + ExtractFileName(DocPointerList[DocTabBar.TabIndex]^.FileName) + #13#10 +
-                '0 Author: ' + editor.LDDPOptions.Username;
-  if editor.LDDPOptions.UserPTName <> '' then
-    HeaderText := HeaderText + ' [' + editor.LDDPOptions.UserPTName + ']';
+                '0 Author: ' + Options.Username;
+  if Options.UserPTName <> '' then
+    HeaderText := HeaderText + ' [' + Options.UserPTName + ']';
 
   HeaderText := HeaderText + #13#10 + '0 !LDRAW_ORG Unofficial Part';
 
-  editor.Lines.Insert(0, HeaderText);
+  editor.InsertLine(0, HeaderText);
 end;
 
 procedure TLDDPMain.acInsertHistoryStatementExecute(Sender: TObject);
 // Insert standard update line
 begin
-  editor.Lines.Insert(editor.CaretX,
+  editor.InsertLine(editor.CaretY - 1,
                '0 !HISTORY ' + FormatDateTime('yyyy-mm-dd', Now) + ' [' +
-               editor.LDDPOptions.Username + '] Update description');
+               Options.Username + '] Update description');
 end;
 
 procedure TLDDPMain.acCommentBlockExecute(Sender: TObject);
@@ -642,7 +725,7 @@ begin
       DATModel1.Insert(i,'0 Original Line: ' + DATModel1[i+2].DATString );
       DATModel1.Insert(i+4, '0 End of Inlined Part');
       DATModel1.Insert(i+5, '');
-      DATModel1.InlinePart(i+3, editor.LDDPOptions.SearchPaths);
+      DATModel1.InlinePart(i+3, Options.SearchPaths);
     end;
 
   editor.SelText := DATModel1.ModelText;
@@ -710,8 +793,8 @@ begin
                    (errorlist[j].ErrorType = deConcaveQuadSplit24) or
                    (errorlist[j].ErrorType = deConcaveQuadSplit13) then
                   case MessageDlg('Combining these triangles:' + #13#10 +
-                                    line1.DATString + ' (Line: ' + IntToStr(editor.LineFromPosition(editor.SelectionStart + i)) + ')' + #13#10 +
-                                    line2.DATString + ' (Line: ' + IntToStr(editor.LineFromPosition(editor.SelectionStart + i + 1)) + ')' + #13#10 +
+                                    line1.DATString + ' (Line: ' + IntToStr(startline + i + 1) + ')' + #13#10 +
+                                    line2.DATString + ' (Line: ' + IntToStr(startline + i + 2) + ')' + #13#10 +
                                     'gives the following error:' + #13#10 +
                                     GetErrorString(errorlist[j] as TDATError) + #13#10 + #13#10 +
                                     'Combine anyway?', mtWarning, [mbYes, mbNo, mbAbort], 0, mbNo) of
@@ -768,30 +851,41 @@ end;
 
 procedure TLDDPMain.acLDViewExecute(Sender: TObject);
 // Execute LDView with active file
+var
+  LDView: string;
+
 begin
-  if (not FileExists(editor.LDDPOptions.LDViewPath + '\LDVIEW.exe')) then begin
-    MessageDlg('You have to specify a valid path to LDView.exe first!', mtError, [mbOK], 0);
+  LDView := FindProgram(Options.LDViewPath, LDViewNames);
+  if LDView = '' then
+  begin
+    MessageDlg('You have to specify a valid path to LDView first!', mtError, [mbOK], 0);
     acOptionsExecute(Sender);
     Exit;
   end;
-  editor.Lines.SaveToFile(tempFileName(DocTabBar.TabIndex));
-  DoCommand(editor.LDDPOptions.LDViewPath + '\LDVIEW.exe -Poll=3 "' + tempFileName(DocTabBar.TabIndex) + '"',SW_SHOWNA,false);
+  editor.SaveToFile(tempFileName(DocTabBar.TabIndex));
+  DoProgram(LDView, ['-Poll=3', tempFileName(DocTabBar.TabIndex)], SW_SHOWNA, False);
 end;
 
 procedure TLDDPMain.acMLCadExecute(Sender: TObject);
 // Execute MLCad with active file
+var
+  MLCad: string;
+
 begin
   if editor.Modified then
     if MessageDlg('File has been modified. ' + #13#10 +
                     'Do you want to save and then view the file in MLCad ' + #13#10 +
-                    'or cancel the operation?', mtWarning, [mbOK, mbCancel], 0) =mrcancel then exit;
-      acFileSaveExecute(Sender);
-  if (not FileExists(editor.LDDPOptions.MLCadPath + '\MLCAD.exe')) then begin
-    MessageDlg('You have to specify a valid path to MLCad.exe first!', mtError, [mbOK], 0);
+                    'or cancel the operation?', mtWarning, [mbOK, mbCancel], 0) = mrCancel then
+      Exit;
+  acFileSaveExecute(Sender);
+  MLCad := FindProgram(Options.MLCadPath, MLCadNames);
+  if MLCad = '' then
+  begin
+    MessageDlg('You have to specify a valid path to MLCad first!', mtError, [mbOK], 0);
     acOptionsExecute(Sender);
     Exit;
   end;
-  DoCommand(editor.LDDPOptions.MLCadPath + '\MLCAD.exe "' + DocPointerList[DocTabBar.TabIndex]^.Filename + '"',SW_SHOWNA,false);
+  DoProgram(MLCad, [DocPointerList[DocTabBar.TabIndex]^.Filename], SW_SHOWNA, False);
 end;
 
 procedure TLDDPMain.acUserDefinedExecute(Sender: TObject);
@@ -799,30 +893,39 @@ procedure TLDDPMain.acUserDefinedExecute(Sender: TObject);
 var
   opt: byte;
   ExProgram: TStringList;
+  ProgramFile, CommandLine: string;
 
 begin
   ExProgram := TStringList.Create;
-  ExProgram.CommaText := editor.LDDPOptions.ExternalProgramList[(Sender as TAction).ActionComponent.Tag];
-  if not FileExists(ExProgram[1]) then
-  begin
-    MessageDlg('You have to specify a valid external program first!', mtError, [mbOK], 0);
-    acOptionsExecute(Sender);
-    exit;
-  end;
-  case StrToInt(ExProgram[5]) of
-    1: opt := SW_HIDE;
-    2: opt := SW_SHOWNOACTIVATE;
-    3: opt := SW_MAXIMIZE;
-    else
-      opt := SW_SHOWNORMAL;
-  end;
+  try
+    ExProgram.CommaText := Options.ExternalProgramList[(Sender as TAction).ActionComponent.Tag];
+    while ExProgram.Count < 6 do
+      ExProgram.Add('0');
+    ProgramFile := Trim(ExProgram[1]);
+    if not FileExists(ProgramFile) then
+    begin
+      MessageDlg('You have to specify a valid external program first!', mtError, [mbOK], 0);
+      acOptionsExecute(Sender);
+      Exit;
+    end;
+    case StrToIntDef(ExProgram[5], 0) of
+      1: opt := SW_HIDE;
+      2: opt := SW_SHOWNOACTIVATE;
+      3: opt := SW_MAXIMIZE;
+      else
+        opt := SW_SHOWNORMAL;
+    end;
 
-  if StrToBool(ExProgram[4]) then
-    ShowMessage(ExProgram[1] + ' ' + ParseExternalPath(ExProgram[2]));
+    CommandLine := '"' + ProgramFile + '" ' + ParseExternalPath(Trim(ExProgram[2]));
 
-  editor.Lines.SaveToFile(tempFilename(DocTabBar.TabIndex));
-  DoCommand(ExProgram[1] + ' ' + ParseExternalPath(ExProgram[2]), opt, StrToBool(ExProgram[3]));
-  ExProgram.Free;
+    if StrToBoolDef(ExProgram[4], False) then
+      ShowMessage(CommandLine);
+
+    editor.SaveToFile(tempFilename(DocTabBar.TabIndex));
+    DoCommand(CommandLine, opt, StrToBoolDef(ExProgram[3], False));
+  finally
+    ExProgram.Free;
+  end;
 end;
 
 // File actions
@@ -834,23 +937,16 @@ var
 
 begin
   NewDoc := New(PEditorDoc);
+  NewDoc^.Editor := CreateEditor;
+  NewDoc^.Filename := sUntitled;
+  NewDoc^.FileAge := 0;
+  DocPointerList.Add(NewDoc);
 
   DocTabBar.Tabs.Add(sUntitled);
+  SelectDoc(DocTabBar.Tabs.Count - 1);
 
-  NewDoc^.EditorDoc := Pointer(editor.CreateDocument);
-  NewDoc^.Filename := sUntitled;
-  DocPointerList.Add(NewDoc);
-  DocTabBar.TabIndex := DocTabBar.Tabs.Count - 1;
-
-  editor.SetDocPointer(NewDoc^.EditorDoc);
-
-  editor.SetLexer(SCLEX_LDRAW);
-  editor.MultipleSelection := True;
-  editor.SetEditorOptions;
-  editor.SetKeyWords(0, OfficialFiles);
-  editor.SetKeyWords(1, Metas);
-
-  editor.SetSavePoint;
+  NewDoc^.Editor.SetSavePoint;
+  UpdateUI;
 end;
 
 procedure TLDDPMain.acFileOpenExecute(Sender: TObject);
@@ -874,7 +970,6 @@ procedure TLDDPMain.OpenFile(filename: string; Revert: Boolean = false);
 // Open the specified file and set initial data
 var
   i: Integer;
-  fage: TDateTime;
 
 begin
   if FileExists(filename) then
@@ -883,16 +978,17 @@ begin
     begin
       if DocPointerList[i]^.Filename = filename then
       begin
-        DocTabBar.TabIndex := i;
+        SelectDoc(i);
         if (editor.Modified or Revert)
            and (MessageDlg('External changes detected' + #13#10 +
                            'Reload last saved version?' + #13#10 +
                            'All changes will be lost!',
                            mtConfirmation, [mbYes, mbNo], 0) = mrYes) then
         begin
-          editor.Lines.LoadFromFile(DocPointerList[DocTabBar.TabIndex]^.Filename);
+          editor.LoadFromFile(DocPointerList[DocTabBar.TabIndex]^.Filename);
           FileAge(DocPointerList[DocTabBar.TabIndex]^.Filename, DocPointerList[DocTabBar.TabIndex]^.FileAge);
           editor.SetSavePoint;
+          UpdateUI;
         end;
         Exit;
       end;
@@ -900,10 +996,11 @@ begin
     acFileNew.Execute;
     DocPointerList[DocTabBar.TabIndex]^.Filename := filename;
     DocTabBar.Tabs[DocTabBar.TabIndex] := ExtractFileName(filename);
-    editor.Lines.LoadFromFile(filename);
+    editor.LoadFromFile(filename);
     FileAge(DocPointerList[DocTabBar.TabIndex]^.Filename, DocPointerList[DocTabBar.TabIndex]^.FileAge);
     editor.SetSavePoint;
     UpdateMRU(filename);
+    UpdateUI;
   end
   else
     MessageDlg('File ' + filename + ' not found', mtError, [mbOK], 0);
@@ -947,16 +1044,17 @@ var
 
 begin
   OldIndex := DocTabBar.TabIndex;
-  DocTabBar.TabIndex := DocNumber;
-  if DocTabBar.Tabs[DocNumber] = sUntitled then
+  SelectDoc(DocNumber);
+  if DocPointerList[DocNumber]^.Filename = sUntitled then
     acFileSaveAs.Execute
   else
   begin
-    editor.Lines.SaveToFile(DocPointerList[DocNumber]^.Filename);
+    editor.SaveToFile(DocPointerList[DocNumber]^.Filename);
     FileAge(DocPointerList[DocNumber]^.Filename, DocPointerList[DocNumber]^.FileAge);
     editor.SetSavePoint;
   end;
-  DocTabBar.TabIndex := OldIndex;
+  SelectDoc(OldIndex);
+  UpdateUI;
 end;
 
 procedure TLDDPMain.acFileExitExecute(Sender: TObject);
@@ -991,27 +1089,37 @@ procedure TLDDPMain.CloseFile(DocNumber: Integer);
 
 var
   OldIndex: Integer;
+  Doc: PEditorDoc;
 
 begin
+  if (DocNumber < 0) or (DocNumber >= DocPointerList.Count) then
+    Exit;
+
   OldIndex := DocTabBar.TabIndex;
-  DocTabBar.TabIndex := DocNumber;
+  SelectDoc(DocNumber);
 
   if editor.Modified then
-    case CloseTabQuery(DocPointerList[DocTabBar.TabIndex]^.Filename) of
+    case CloseTabQuery(DocPointerList[DocNumber]^.Filename) of
       mrYes: SaveFile(DocNumber);
       mrCancel: Exit;
     end;
-  if FileExists(tempFilename(DocTabBar.TabIndex)) then
-    DeleteFile(tempFilename(DocTabBar.TabIndex));
+  if FileExists(tempFilename(DocNumber)) then
+    DeleteFile(tempFilename(DocNumber));
 
-  editor.SetDocPointer(nil);
-  editor.ReleaseDocument(DocPointerList[DocTabBar.TabIndex]^.EditorDoc);
-  Dispose(DocPointerList[DocTabBar.TabIndex]);
-  DocPointerList.Delete(DocTabBar.TabIndex);
+  Doc := DocPointerList[DocNumber];
+  DocPointerList.Delete(DocNumber);
   DocTabBar.Tabs.Delete(DocNumber);
-  if OldIndex <= (DocTabBar.Tabs.Count - 1) then
-    DocTabBar.TabIndex := OldIndex;
+  Doc^.Editor.Free;
+  Dispose(Doc);
 
+  if DocPointerList.Count = 0 then
+  begin
+    // There is always one document to work on
+    if not Closing then
+      acFileNew.Execute;
+  end
+  else
+    SelectDoc(Min(OldIndex, DocPointerList.Count - 1));
 end;
 
 function TLDDPMain.CloseTabQuery(const FileName: string): TModalResult;
@@ -1042,30 +1150,25 @@ procedure TLDDPMain.acOptionsExecute(Sender: TObject);
 // Show options window
 var
   i: Integer;
+  OptionsForm: TLDDPOptionsForm;
 
 begin
-  with TLDDPOptionsForm.Create(Application) do
-  begin
-    LDDPOptions.Assign(editor.LDDPOptions);
-    if ShowModal = mrOK then
-      editor.LDDPOptions.Assign(LDDPOptions);
-    Free;
+  OptionsForm := TLDDPOptionsForm.Create(Application);
+  try
+    OptionsForm.LDDPOptions.Assign(Options);
+    if OptionsForm.ShowModal = mrOK then
+      Options.Assign(OptionsForm.LDDPOptions);
+  finally
+    OptionsForm.Free;
   end;
 
   SetKeyWordList;
-  editor.SetKeyWords(0, OfficialFiles);
-  editor.SetKeyWords(1, Metas);
 
   MakeColorBar;
   MakeExternalPrograms;
 
   for i := 0 to DocPointerList.Count - 1 do
-  begin
-    editor.SetDocPointer(DocPointerList[i]^.EditorDoc);
-    editor.SetEditorOptions;
-  end;
-  if DocPointerList.Count > 0 then
-    editor.SetDocPointer(DocPointerList[DocTabBar.TabIndex]^.EditorDoc);
+    DocPointerList[i]^.Editor.SetEditorOptions;
 end;
 
 procedure TLDDPMain.acHomepageExecute(Sender: TObject);
@@ -1087,32 +1190,36 @@ procedure TLDDPMain.acLSynthExecute(Sender: TObject);
 // Execues LSynth and replaces current text with the output
 var
   TempFile: TStringList;
-  CommandFile, CommandLine, InputFile, OutputFile: string;
+  LSynth, InputFile, OutputFile: string;
 
 begin
-  if (not FileExists(editor.LDDPOptions.LSynthPath + '\lsynthcp.exe')) then
+  LSynth := FindProgram(Options.LSynthPath, LSynthNames);
+  if LSynth = '' then
   begin
-    MessageDlg('You have to specify a valid path to lsynthcp.exe first!', mtError, [mbOK], 0);
+    MessageDlg('You have to specify a valid path to lsynthcp first!', mtError, [mbOK], 0);
     acOptionsExecute(Sender);
   end
   else
   begin
-    OutputFile := GetShortFileName(tempFilename(DocTabBar.TabIndex));
-    TempFile := TstringList.create;
-    CommandLine := GetShortFileName(editor.LDDPOptions.LSynthPath) + '\lsynthcp.exe ';
-    InputFile := GetShortFileName(ExtractFilePath(tempFilename(DocTabBar.TabIndex))) + ExtractFileName(tempFileName(DocTabBar.TabIndex));
-    editor.lines.SaveToFile(InputFile);
-    TempFile.Add(CommandLine + ' ' + InputFile + ' ' + OutputFile);
-    CommandFile := GetShortFileName(WinTempDir) + GetTmpFileName + '.bat';
-    TempFile.SaveToFile(CommandFile);
-    DoCommand(GetEnvironmentVariable('COMSPEC') + ' /C ' + CommandFile,SW_HIDE,true);
-    DeleteFile(CommandFile);
-    TempFile.LoadFromFile(OutputFile);
-    editor.SelectAll;
-    editor.SelText := TempFile.Text;
-    TempFile.Free;
-    DeleteFile(OutputFile);
-    DeleteFile(InputFile);
+    InputFile := WinTempDir + GetTmpFileName + '_in.ldr';
+    OutputFile := WinTempDir + GetTmpFileName + '_out.ldr';
+    TempFile := TStringList.Create;
+    try
+      editor.SaveToFile(InputFile);
+      DoProgram(LSynth, [InputFile, OutputFile], SW_HIDE, True);
+      if FileExists(OutputFile) then
+      begin
+        TempFile.LoadFromFile(OutputFile);
+        editor.SelectAll;
+        editor.SelText := TempFile.Text;
+      end
+      else
+        MessageDlg('LSynth did not produce any output', mtError, [mbOK], 0);
+    finally
+      TempFile.Free;
+      DeleteFile(OutputFile);
+      DeleteFile(InputFile);
+    end;
   end;
 end;
 
@@ -1132,8 +1239,8 @@ begin
         frmDATCurve.Line2.DATString := editor.Lines[endline];
         if frmDATCurve.ShowModal = mrOk then
         begin
-          frmDATCurve.HoseDATCode.RotationDecimalPlaces := editor.LDDPOptions.RotationDecAcc;
-          frmDATCurve.HoseDATCode.PositionDecimalPlaces := editor.LDDPOptions.PositionDecAcc;
+          frmDATCurve.HoseDATCode.RotationDecimalPlaces := Options.RotationDecAcc;
+          frmDATCurve.HoseDATCode.PositionDecimalPlaces := Options.PositionDecAcc;
           editor.SelText := frmDATCurve.HoseDATCode.ModelText + #13#10;
         end;
       finally
@@ -1317,53 +1424,55 @@ end;
 
 procedure TLDDPMain.acFindCloseExecute(Sender: TObject);
 begin
-  FindToolBar.Visible := False;
+  ControlBar2.Visible := False;
   acFindNext.Enabled := False;
+  if Assigned(editor) and editor.CanFocus then
+    editor.SetFocus;
 end;
 
 procedure TLDDPMain.acFindDownExecute(Sender: TObject);
 begin
-//  SearchOptions := [];
+  SearchOptions := [];
   FindText(FindComboBox.Text);
 end;
 
 procedure TLDDPMain.acFindResetExecute(Sender: TObject);
 begin
-//  SearchOptions := [ssoEntireScope];
+  SearchOptions := [ssoEntireScope];
   FindText(FindComboBox.Text);
 end;
 
 procedure TLDDPMain.acFindUpExecute(Sender: TObject);
 begin
-//  SearchOptions := [ssoBackwards];
+  SearchOptions := [ssoBackwards];
   FindText(FindComboBox.Text);
 end;
 
 procedure TLDDPMain.acFindExecute(Sender: TObject);
 // Execute Find Dialogue
 begin
-  if FindToolBar.Visible = False then
+  if not ControlBar2.Visible then
   begin
-    FindToolBar.Visible := True;
+    ControlBar2.Visible := True;
     acFindNext.Enabled := True;
-    ControlBar2.Top := StatusBar.Top - ControlBar2.Height;
 
     if editor.SelText <> '' then
       FindComboBox.Text := editor.SelText;
   end;
+  if FindComboBox.CanFocus then
+    FindComboBox.SetFocus;
 end;
 
 procedure TLDDPMain.acFindNextExecute(Sender: TObject);
 // Find Next occurence of a previous find procedure
 begin
-//  SearchOptions := [];
+  SearchOptions := [];
   FindText(FindComboBox.Text);
 end;
 
 procedure TLDDPMain.acReplaceExecute(Sender: TObject);
 // Execute Replace Dialogue
 begin
-(*
   if editor.SelLength > 0 then
   begin
     LDDPReplaceDlg.cbSearchText.Text := editor.SelText;
@@ -1385,16 +1494,18 @@ begin
       editor.SearchReplace(LDDPReplaceDlg.cbSearchText.Text, LDDPReplaceDlg.cbReplaceText.Text, SearchOptions);
     end;
   end;
- *)
 end;
 
+
 procedure TLDDPMain.FindText(SearchText: string);
-//var
-//  Text: string;
-//  Idx: Integer;
+var
+  Text: string;
+  Idx: Integer;
 
 begin
-(*
+  if (SearchText = '') or not Assigned(editor) then
+    Exit;
+
   Text := FindComboBox.Text;
   if Text <> '' then
   begin
@@ -1410,18 +1521,25 @@ begin
   end;
 
   if editor.SearchReplace(SearchText, '', SearchOptions) = 0 then
-    StatusBar.Panels[0].Text := 'Found 0 matches';
-*)
+    StatusBar.Panels[0].Text := 'Found 0 matches'
+  else
+    StatusBar.Panels[0].Text := '';
 end;
+
 
 procedure TLDDPMain.acReplaceColorExecute(Sender: TObject);
 // Replace Colors using a color dialogue
+var
+  ColorReplaceForm: TLDDPColorReplaceForm;
+
 begin
-  with TLDDPColorReplaceForm.Create(Application) do
-  begin
-    editor := Self.editor;
-    ShowModal;
-  end
+  ColorReplaceForm := TLDDPColorReplaceForm.Create(Application);
+  try
+    ColorReplaceForm.Editor := editor;
+    ColorReplaceForm.ShowModal;
+  finally
+    ColorReplaceForm.Free;
+  end;
 end;
 
 procedure TLDDPMain.acColorReplaceShortcutExecute(Sender: TObject);
@@ -1439,37 +1557,37 @@ end;
 // View Menu actions
 procedure TLDDPMain.acViewColorReplaceToolbarExecute(Sender: TObject);
 begin
-  tbrColorReplace.Visible := (Sender as TAction).Checked;
+  SetToolbarVisible(tbrColorReplace, (Sender as TAction).Checked);
 end;
 
 procedure TLDDPMain.acViewEditToolbarExecute(Sender: TObject);
 begin
-  tbrEditing.Visible := (Sender as TAction).Checked;
+  SetToolbarVisible(tbrEditing, (Sender as TAction).Checked);
 end;
 
 procedure TLDDPMain.acViewExternalProgramToolbarExecute(Sender: TObject);
 begin
-  tbrExternalPrograms.Visible := (Sender as TAction).Checked;
+  SetToolbarVisible(tbrExternalPrograms, (Sender as TAction).Checked);
 end;
 
 procedure TLDDPMain.acViewFileToolbarExecute(Sender: TObject);
 begin
-  tbrFile.Visible := (Sender as TAction).Checked;
+  SetToolbarVisible(tbrFile, (Sender as TAction).Checked);
 end;
 
 procedure TLDDPMain.acViewGridToolbarExecute(Sender: TObject);
 begin
-  tbrGrid.Visible := (Sender as TAction).Checked;
+  SetToolbarVisible(tbrGrid, (Sender as TAction).Checked);
 end;
 
 procedure TLDDPMain.acViewMovementToolbarExecute(Sender: TObject);
 begin
-  tbrMovement.Visible := (Sender as TAction).Checked;
+  SetToolbarVisible(tbrMovement, (Sender as TAction).Checked);
 end;
 
 procedure TLDDPMain.acViewToolsToolbarExecute(Sender: TObject);
 begin
-  tbrTools.Visible := (Sender as TAction).Checked;
+  SetToolbarVisible(tbrTools, (Sender as TAction).Checked);
 end;
 
 procedure TLDDPMain.acErrorListExecute(Sender: TObject);
@@ -1501,166 +1619,165 @@ begin
     OpenFile(CmdLine[i]);
 end;
 
-procedure TLDDPMain.editorDblClick(Sender: TObject);
-
-var
-  line: string;
-
+procedure TLDDPMain.editorStatusChange(Sender: TObject; Changes: TSynStatusChanges);
 begin
-(*
-  line := editor.Lines[EditorMousePos.Line - 1];
-
-  while (line[EditorMousePos.Char] <> #32) and
-        (line[EditorMousePos.Char] <> #8) and
-        (EditorMousePos.Char > 0) do
-    Dec(EditorMousePos.Char);
-  Inc(EditorMousePos.Char);
-  editor.SelStart := editor.RowColToCharIndex(EditorMousePos);
-  while (line[EditorMousePos.Char] <> #32) and
-        (line[EditorMousePos.Char] <> #8) and
-        (EditorMousePos.Char <= Length(line)) do
-    Inc(EditorMousePos.Char);
-  editor.SelEnd := editor.RowColToCharIndex(EditorMousePos);
-*)
+  if Sender = editor then
+    UpdateUI;
 end;
 
-procedure TLDDPMain.editorMouseDown(Sender: TObject; Button: TMouseButton;
-  Shift: TShiftState; X, Y: Integer);
+procedure TLDDPMain.editorReplaceText(Sender: TObject; const ASearch,
+  AReplace: string; Line, Column: Integer; var ReplaceAction: TSynReplaceAction);
+// Ask before each replacement when the user wants to confirm them
 begin
-(*
-  editor.GetPositionOfMouse(EditorMousePos);
-*)
+  if ASearch = AReplace then
+    ReplaceAction := raSkip
+  else if ssoPrompt in SearchOptions then
+    case MessageDlg('Replace this occurance?' + #13#10 + #13#10 +
+                    'Line ' + IntToStr(Line) + ', column ' + IntToStr(Column),
+                    mtConfirmation, [mbYes, mbYesToAll, mbNo, mbCancel], 0) of
+      mrYes: ReplaceAction := raReplace;
+      mrYesToAll: ReplaceAction := raReplaceAll;
+      mrNo: ReplaceAction := raSkip;
+      else ReplaceAction := raCancel;
+    end
+  else
+    ReplaceAction := raReplaceAll;
 end;
 
-procedure TLDDPMain.editorUpdateUI(Sender: TObject; updated: Integer);
+procedure TLDDPMain.UpdateUI;
+// Bring the actions, the status bar and the tab caption up to date
 var
   i: Integer;
   DLine: TDATType;
+  Doc: PEditorDoc;
+  TabCaption: string;
+  ActiveEditor: TLDDPEditor;
+
+  function LineText(Index: Integer): string;
+  begin
+    if (Index >= 0) and (Index < ActiveEditor.Lines.Count) then
+      Result := ActiveEditor.Lines[Index]
+    else
+      Result := '';
+  end;
+
+begin
+  ActiveEditor := editor;
+  if Closing or UpdatingUI or not Assigned(ActiveEditor) then
+    Exit;
+
+  UpdatingUI := True;
+  try
+    // Set undo and redo state
+    acUndo.Enabled := ActiveEditor.CanUndo;
+    acRedo.Enabled := ActiveEditor.CanRedo;
+
+    // Update panel values
+    StatusBar.Panels[1].Text := IntToStr(ActiveEditor.CaretY) + ':' + IntToStr(ActiveEditor.CaretX);
+
+    // Enable inline function based on line or selection
+    acInline.Enabled := False;
+    if not ActiveEditor.SelAvail then
+    begin
+      DLine := StrToDAT(LineText(ActiveEditor.CaretY - 1));
+      acInline.Enabled := DLine.LineType = ltSubpart;
+      DLine.Free;
+    end
+    else
+      for i := ActiveEditor.BlockBegin.Y - 1 to ActiveEditor.BlockEnd.Y - 1 do
+      begin
+        DLine := StrToDAT(LineText(i));
+        try
+          if DLine.LineType = ltSubpart then
+          begin
+            acInline.Enabled := True;
+            Break;
+          end;
+        finally
+          DLine.Free;
+        end;
+      end;
+
+    // Check plugin type and enable as appropriate
+    for i := 0 to PluginActionList.ActionCount - 1 do
+    begin
+      case (PluginActionList.Actions[i] as TAction).Tag of
+        0: (PluginActionList.Actions[i] as TAction).Enabled := true;
+        1: (PluginActionList.Actions[i] as TAction).Enabled := not ActiveEditor.SelAvail;
+        2: (PluginActionList.Actions[i] as TAction).Enabled := ActiveEditor.SelAvail;
+      end;
+    end;
+
+    Doc := DocPointerList[DocTabBar.TabIndex];
+    if ActiveEditor.Modified then
+    begin
+      TabCaption := ExtractFileName(Doc^.Filename) + ' *';
+      StatusBar.Panels[2].Text := 'Modified';
+    end
+    else
+    begin
+      TabCaption := ExtractFileName(Doc^.Filename);
+      StatusBar.Panels[2].Text := '';
+    end;
+    if DocTabBar.Tabs[DocTabBar.TabIndex] <> TabCaption then
+      DocTabBar.Tabs[DocTabBar.TabIndex] := TabCaption;
+  finally
+    UpdatingUI := False;
+  end;
+end;
+
+procedure TLDDPMain.CheckExternalChanges;
+// Offer to reload the active document if another program changed its file
+var
+  Doc: PEditorDoc;
   fage: TDateTime;
 
 begin
+  if Closing or not Assigned(editor) then
+    Exit;
 
-  // Set undo and redo state
-  acUndo.Enabled := (DocTabBar.Tabs.Count > 0) and editor.CanUndo;
-  acRedo.Enabled := (DocTabBar.Tabs.Count > 0) and editor.CanRedo;
-
-  // Update panel values
-  StatusBar.Panels[1].text := IntToStr(editor.CaretY) + ':' + IntToStr(editor.CaretX);
-  // Enable inline function based on line or selection
-  if editor.SelLength = 0 then
-  begin
-    DLine := StrToDAT(editor.Lines[editor.CaretY - 1]);
-    acInline.Enabled := DLine.LineType = ltSubpart;
-    DLine.Free;
-  end
-  else
-  begin
-    acInline.Enabled := False;
-
-    for i := editor.LineFromPosition(editor.SelectionStart) to editor.LineFromPosition(editor.SelectionEnd) do
+  Doc := DocPointerList[DocTabBar.TabIndex];
+  if (Doc^.FileAge <> 0) and FileExists(Doc^.Filename) then
+    if FileAge(Doc^.Filename, fage) and (fage <> Doc^.FileAge) then
     begin
-      DLine := StrToDAT(editor.Lines[i]);
-      if DLine.LineType = ltSubpart then
-      begin
-        acInline.Enabled := True;
-        Break;
-      end;
-      DLine.Free;
+      // Remember the new date first so the question is asked only once
+      Doc^.FileAge := fage;
+      OpenFile(Doc^.Filename, True);
     end;
-  end;
-
-  // Check plugin type and enable as appropriate
-  for i := 0 to PluginActionList.ActionCount - 1 do
-  begin
-    case (PluginActionList.Actions[i] as TAction).Tag of
-      0: (PluginActionList.Actions[i] as TAction).Enabled := true;
-      1: (PluginActionList.Actions[i] as TAction).Enabled := editor.SelLength = 0;
-      2: (PluginActionList.Actions[i] as TAction).Enabled := editor.SelLength <> 0;
-    end;
-  end;
-
-  // Check external changes
-
-  if (DocPointerList[DocTabBar.TabIndex]^.Fileage <> 0) and
-     FileExists(DocPointerList[DocTabBar.TabIndex]^.Filename) then
-  begin
-    FileAge(DocPointerList[DocTabBar.TabIndex]^.Filename, fage);
-    if fage <> DocPointerList[DocTabBar.TabIndex]^.FileAge then
-      OpenFile(DocPointerList[DocTabBar.TabIndex]^.Filename, True);
-  end;
-
-  if editor.Modified then
-  begin
-    DocTabBar.Tabs[DocTabBar.TabIndex] :=
-      ExtractFileName(DocPointerList[DocTabBar.TabIndex]^.Filename) + ' *';
-    Statusbar.Panels[2].Text:='Modified';
-  end
-  else
-  begin
-    DocTabBar.Tabs[DocTabBar.TabIndex] :=
-      ExtractFileName(DocPointerList[DocTabBar.TabIndex]^.Filename);
-    Statusbar.Panels[2].Text:='';
-  end;
 end;
 
-(*
-procedure TLDDPMain.editorReplaceText(Sender: TObject; const ASearch,
-  AReplace: string; Line, Column: Integer; var Action: TSynReplaceAction);
-var
-  Pos: TPoint;
-  EditorRect: TRect;
-
-begin
-  if ASearch = AReplace then
-    Action := raSkip
-  else if ssoPrompt in SearchOptions then
-  begin
-    Pos := editor.ClientToScreen(
-             editor.RowColumnToPixels(
-               editor.BufferToDisplayPos(
-                 BufferCoord(Column, Line))));
-
-    EditorRect := ClientRect;
-    EditorRect.TopLeft := ClientToScreen(EditorRect.TopLeft);
-    EditorRect.BottomRight := ClientToScreen(EditorRect.BottomRight);
-
-    if (EditorRect.Right - EditorRect.Left) <= 350 then
-      Pos.X := EditorRect.Left - (350 - (EditorRect.Right - EditorRect.Left)) div 2
-    else
-    begin
-      if (Pos.X + 350) > EditorRect.Right then
-        Pos.X := EditorRect.Right - 350;
-    end;
-    if (Pos.Y + editor.LineHeight) >
-       (EditorRect.Top + MulDiv(EditorRect.Bottom - EditorRect.Top, 2, 3)) then
-      Pos.Y := Pos.Y - Height - 4
-    else
-      Pos.Y := Pos.Y + editor.LineHeight + 4;
-
-    case MessageDlgPos('Replace this occurance?',
-                       mtConfirmation,
-                       [mbYes, mbYesToAll, mbNo, mbCancel],
-                       0, Pos.X, Pos.Y) of
-      mrYes: Action := raReplace;
-      mrYesToAll: Action := raReplaceAll;
-      mrNo: Action := raSkip;
-      mrCancel: Action := raCancel;
-    end;
-  end
-  else
-    Action := raReplaceAll;
-
-end;
-
-procedure TLDDPMain.editorStatusChange(Sender: TObject;
-  Changes: TSynStatusChanges);
-*)
 procedure TLDDPMain.FormCreate(Sender: TObject);
 begin
-  DragAcceptFiles(Handle,True);
+  AllowDropFiles := True;
   Initialized := False;
+  Closing := False;
   PluginActionList := TActionList.Create(Self);
   DocPointerList := TList<PEditorDoc>.Create;
+  Options := TLDDPOptions.Create;
+  LDrawSyn := TSynLDrawSyn.Create(Self);
+end;
+
+procedure TLDDPMain.FormDestroy(Sender: TObject);
+var
+  i: Integer;
+
+begin
+  Closing := True;
+  for i := DocPointerList.Count - 1 downto 0 do
+    Dispose(DocPointerList[i]);
+  DocPointerList.Free;
+  DocPointerList := nil;
+  Options.Free;
+end;
+
+procedure TLDDPMain.FormDropFiles(Sender: TObject; const FileNames: array of string);
+// Open the files dropped on the window
+var
+  i: Integer;
+
+begin
+  for i := Low(FileNames) to High(FileNames) do
+    OpenFile(FileNames[i]);
 end;
 
 procedure TLDDPMain.FormShow(Sender: TObject);
@@ -1684,17 +1801,21 @@ begin
     SplashScreen.lbState.Caption:='Initializing plugins...';
     SplashScreen.Show;
     SplashScreen.Update;
+    // Give the widgetset the chance to actually paint the splash screen
+    Application.ProcessMessages;
     Screen.Cursor := crHourGlass;
 
     // Check if the App Data folder exists and create it if not
     if not DirectoryExists(IniFilePath) then
-      CreateDir(IniFilePath);
-    CopyFile(PWideChar(ExtractFilePath(Application.ExeName) + '\uiconfig.ini'), PWideChar(IniFilePath + '\uiconfig.ini'), false);
+      ForceDirectories(IniFilePath);
+    if FileExists(ExtractFilePath(Application.ExeName) + 'uiconfig.ini') then
+      CopyFile(ExtractFilePath(Application.ExeName) + 'uiconfig.ini',
+               IniFilePath + PathDelim + 'uiconfig.ini', [cffOverwriteFile]);
 
 
     //Load form parameters from INI file
-    if Assigned(editor.LDDPOptions) then
-      editor.LDDPOptions.Load(IniFilePath + '\LDDP.ini', 'LDDP Options ' + GetAppVersion(Application.ExeName));
+    if Assigned(Options) then
+      Options.Load(IniFilePath + PathDelim + 'LDDP.ini', 'LDDP Options ' + GetAppVersion(Application.ExeName));
 
     if not DirectoryExists(LDrawBasePath) then
     begin
@@ -1708,7 +1829,7 @@ begin
     LoadFormValues;
 
     BuildMetaMenu;
-    FindToolbar.Visible := False;
+    ControlBar2.Visible := False;
 
     // View menu settings;
     acViewFileToolbar.Checked := tbrFile.Visible;
@@ -1725,8 +1846,7 @@ begin
     UpdateMRU;
 
     //Set the keywordlist for the syntax highlighter
-    if DirectoryExists(LDrawBasePath) then
-      SetKeyWordList;
+    SetKeyWordList;
 
     // Set initial directory to that of the last opened file
     // or home directory if no file is listed
@@ -1758,9 +1878,9 @@ var
   i, code: Integer;
 
 begin
-  if (editor.LDDPOptions.ColorBarList.Count < 15) then
+  if (Options.ColorBarList.Count < 16) then
   begin
-    if FileExists(LDrawBasePath + PathDelim + 'ldconfig.ldr') then
+    if LDConfigFileName <> '' then
     begin
       CList := MakeStandardDATColourList;
       i := 0;
@@ -1769,7 +1889,7 @@ begin
         code := CList.IndexOfColourCode(i);
         if code >= 0 then
         begin
-          editor.LDDPOptions.ColorBarList.Add('"' + StringReplace(CList[code].ColourName, '_', ' ', [rfReplaceAll]) + '",' +
+          Options.ColorBarList.Add('"' + StringReplace(CList[code].ColourName, '_', ' ', [rfReplaceAll]) + '",' +
                              IntToStr(CList[code].Code) + ',' +
                              IntToStr(CList[code].MainColour));
           inc(i);
@@ -1780,15 +1900,15 @@ begin
     else
     begin
       for i := 0 to 15 do
-        editor.LDDPOptions.ColorBarList.Add('"Black",0,0');
+        Options.ColorBarList.Add('"Black",0,0');
     end;
   end;
 
   CurrentItem := TStringList.Create;
-  if editor.LDDPOptions.ColorBarList.Count >= 15 then
+  if Options.ColorBarList.Count >= 16 then
     for i := 0 to 15 do
     begin
-      CurrentItem.CommaText := editor.LDDPOptions.ColorBarList[i];
+      CurrentItem.CommaText := Options.ColorBarList[i];
       ImageColor := StrToInt(CurrentItem[2]);
       ColorButtonBitmap := TBitmap.Create;
       ColorButtonBitmap.Width := 16;
@@ -1824,15 +1944,12 @@ var
   MenuItem, MenuItem2: TMenuItem;
 
 begin
-  for i := mnuUserDefined.Count - 1 downto 0 do
-  begin
-    mnuUserDefined.Items[i].Free;
-    ExternalMenuList.Items.Free;
-  end;
-  for i := 0 to editor.LDDPOptions.ExternalProgramList.Count - 1 do
+  mnuUserDefined.Clear;
+  ExternalMenuList.Items.Clear;
+  for i := 0 to Options.ExternalProgramList.Count - 1 do
   begin
     ExProgram := TStringList.Create;
-    ExProgram.CommaText := editor.LDDPOptions.ExternalProgramList[i];
+    ExProgram.CommaText := Options.ExternalProgramList[i];
     MenuItem := TMenuItem.Create(mnuUserDefined);
     MenuItem.Action := acUserDefined;
     MenuItem.Caption := ExProgram[0];
@@ -1850,43 +1967,53 @@ end;
 procedure TLDDPMain.MetaMenuClick(Sender: TObject);
 // Insert the selected meta command
 begin
-  editor.Lines.Insert(editor.LineFromPosition(editor.GetCurrentPos), '0 ' +
-                      (Sender as TMenuItem).Hint);
+  editor.InsertLine(editor.CaretY - 1, '0 ' + (Sender as TMenuItem).Hint);
 end;
 
 procedure TLDDPMain.SetKeyWordList;
-// Set lookup the official part files put them in the keyword list
+// Look up the official part files and hand them to the syntax highlighter
 var
-  sc: TSearchRec;
+  Files: TStringList;
+
+  procedure AddFiles(const Directory, Prefix: string);
+  var
+    sc: TSearchRec;
+
+  begin
+    if FindFirst(Directory + PathDelim + '*', faAnyFile, sc) = 0 then
+    begin
+      repeat
+        if LowerCase(ExtractFileExt(sc.Name)) = '.dat' then
+          Files.Add(Prefix + LowerCase(sc.Name));
+      until FindNext(sc) <> 0;
+      FindClose(sc);
+    end;
+  end;
 
 begin
-  // Set official part autocomplete
-  OfficialFiles := '';
-  Metas := '';
-  if FindFirst(LDrawBasePath + '\parts\*.dat', faAnyFile, sc) = 0 then
-    repeat
-      OfficialFiles := OfficialFiles + ' ' + LowerCase(ExtractFileName(sc.Name));
-    until FindNext(sc) <> 0;
-  if FindFirst(LDrawBasePath + '\parts\s\*.dat', faAnyFile, sc) = 0 then
-    repeat
-      OfficialFiles := OfficialFiles + ' s\' + LowerCase(ExtractFileName(sc.Name));
-    until FindNext(sc) <> 0;
-  if FindFirst(LDrawBasePath + '\p\*.dat', faAnyFile, sc) = 0 then
-    repeat
-      OfficialFiles := OfficialFiles + ' ' + Lowercase(ExtractFileName(sc.Name));
-    until FindNext(sc) <> 0;
-  if FindFirst(LDrawBasePath + '\p\48\*.dat', faAnyFile, sc) = 0 then
-    repeat
-      OfficialFiles := OfficialFiles + ' 48\' + LowerCase(ExtractFileName(sc.Name));
-    until FindNext(sc) <> 0;
-  FindClose(sc);
+  Files := TStringList.Create;
+  try
+    if DirectoryExists(LDrawBasePath) then
+    begin
+      AddFiles(LDrawBasePath + PathDelim + 'parts', '');
+      AddFiles(LDrawBasePath + PathDelim + 'parts' + PathDelim + 's', 's\');
+      AddFiles(LDrawBasePath + PathDelim + 'p', '');
+      AddFiles(LDrawBasePath + PathDelim + 'p' + PathDelim + '48', '48\');
+    end;
+    LDrawSyn.SetOfficialFiles(Files);
+  finally
+    Files.Free;
+  end;
 
   Metas := StringReplace(ReadUIConfigValue('MetaCommands'), ',', ' ', [rfReplaceAll]);
+  LDrawSyn.SetMetaCommands(Metas);
+  ApplyEditorStyles(LDrawSyn, Options);
 end;
 
 procedure TLDDPMain.DocTabBarChange(Sender: TObject);
 begin
-  editor.SetDocPointer(DocPointerList[DocTabBar.TabIndex]^.EditorDoc);
+  ActivateDoc(DocTabBar.TabIndex);
+  CheckExternalChanges;
 end;
 
 procedure TLDDPMain.LoadPlugins;
@@ -1903,15 +2030,15 @@ var
 
 begin
   PluginInfoList := TStringList.Create;
-  PluginPath := ExtractFilePath(Application.ExeName) + 'Plugins' + PathDelim;
+  PluginPath := platformspecific.PluginPath;
 
-  if Findfirst(PluginPath + '*.dl*',faAnyFile,sr) = 0 then
+  if Findfirst(PluginPath + '*' + PluginExtension, faAnyFile, sr) = 0 then
   begin
     //Free all the old plugin actions and menu items
     while PluginActionList.ActionCount > 0 do
       with (PluginActionList.Actions[PluginActionList.ActionCount - 1] as TAction) do
       begin
-        if ImageIndex > 0 then
+        if (ImageIndex > 0) and Assigned(PluginActionList.Images) then
           PluginActionList.Images.Delete(ImageIndex);
         Free;
       end;
@@ -1928,23 +2055,28 @@ begin
         PluginInfoList.Add(PluginInfo(PluginFile,i));
 
       imgix := -1;
-      if FileExists(ChangeFileExt(PluginFile, '.bmp')) then
-      try
+      if FileExists(PluginPath + ChangeFileExt(PluginFile, '.bmp')) then
+      begin
         plgBitmap := TBitMap.Create;
-        plgBitmap.LoadFromFile(ChangeFileExt(PluginFile, '.bmp'));
-        imgix := ProgramIcons.AddMasked(plgBitmap, clFuchsia);
-        plgBitmap.Free;
-      except
-        imgix := -1;
+        try
+          try
+            plgBitmap.LoadFromFile(PluginPath + ChangeFileExt(PluginFile, '.bmp'));
+            imgix := ProgramIcons.AddMasked(plgBitmap, clFuchsia);
+          except
+            imgix := -1;
+          end;
+        finally
+          plgBitmap.Free;
+        end;
       end;
 
       PluginAction := TAction.Create(PluginActionList);
-      PluginAction.Tag := StrToInt(PluginInfoList[6]);
+      PluginAction.Tag := StrToIntDef(PluginInfoList[6], 0);
       PluginAction.OnExecute := PluginClick;
       PluginAction.ImageIndex := imgix;
       PluginAction.Caption := PluginInfoList[1];
       PluginAction.Hint := PluginInfoList[3];
-      PluginAction.Enabled := ExtractFileExt(LowerCase(sr.Name)) = '.dll';
+      PluginAction.Enabled := ExtractFileExt(LowerCase(sr.Name)) = PluginExtension;
       PluginAction.Name := ChangeFileExt(sr.Name,'');
       PluginAction.ActionList := PluginActionList;
 
@@ -1952,6 +2084,7 @@ begin
       PluginMenuItem.Action := PluginAction;
       PluginMenu.Insert(PluginMenu.Count, PluginMenuItem);
     until FindNext(sr) <> 0;
+    FindClose(sr);
   end;
 
   if PluginMenu.Count = 0 then
@@ -1961,7 +2094,6 @@ begin
     PluginMenu.Insert(PluginMenu.Count, PluginMenuItem);
   end;
 
-  FindClose(sr);
   PluginInfoList.Free;
 end;
 
@@ -1974,24 +2106,30 @@ var
 begin
   if (Sender is TAction) then
   begin
-    libname := (Sender as TAction).Name + '.dll';
+    libname := (Sender as TAction).Name + PluginExtension;
 
     s1 := editor.SelectionStart;
     s2 := editor.SelLength;
     s3 := editor.CaretY;
     s4 := editor.CaretX;
 
+    strChangedSelText := '';
+    strChangedCompleteText := '';
+
     CallPlugin(libname, editor.Lines.Text, editor.SelText, s1, s2, s3, s4);
 
     if strChangedSelText <> '' then
       editor.SelText := strChangedSelText
-    else
-      editor.Lines.Text := strChangedCompleteText;
+    else if strChangedCompleteText <> '' then
+    begin
+      editor.SelectAll;
+      editor.SelText := strChangedCompleteText;
+    end;
 
     if s2 <> 0 then
     begin
       editor.SelectionStart := s1;
-      editor.SelectionEnd := s2;
+      editor.SelectionEnd := s1 + s2;
     end;
   end;
 end;
@@ -2005,28 +2143,32 @@ begin
 end;
 
 procedure TLDDPMain.PollTimerTimer(Sender: TObject);
-// if polling time triggers the actual editor window is written to its 
+// if polling time triggers the actual editor window is written to its
 // firm assigned temp filename
 var
   st: TStringList;
 
 begin
-  if acPollEnablePolling.Checked and (DocTabBar.Tabs.Count > 0) then
+  if acPollEnablePolling.Checked and Assigned(editor) then
     try
       if acPollToSelectedLine.Checked then
       begin
         st := TStringList.Create;
-        st.Text := editor.Lines.Text;
-        while st.Count > editor.CaretY do
-          st.Delete(st.Count - 1);
-        st.SaveToFile(tempFilename(DocTabBar.TabIndex));
+        try
+          st.Text := editor.Lines.Text;
+          while st.Count > editor.CaretY do
+            st.Delete(st.Count - 1);
+          SaveLDrawFile(st, tempFilename(DocTabBar.TabIndex));
+        finally
+          st.Free;
+        end;
       end
-      else 
-        editor.Lines.SaveToFile(tempFilename(DocTabBar.TabIndex));
+      else
+        editor.SaveToFile(tempFilename(DocTabBar.TabIndex));
     except
       on E: Exception do
       begin
-        mnuEnablePolling.Checked := False;
+        acPollEnablePolling.Checked := False;
         PollTimer.Enabled := False;
         ShowMessage(E.Message);
       end;
@@ -2042,7 +2184,7 @@ var
   LDDPini: TMemIniFile;
 
 begin
-  LDDPini := TMemIniFile.Create(IniFilePath + '\LDDP.ini');
+  LDDPini := TMemIniFile.Create(IniFilePath + PathDelim + 'LDDP.ini');
   MRUSectionList := TStringList.Create;
 
   LDDPini.ReadSection('LDDP MRU', MRUSectionList);
@@ -2080,7 +2222,7 @@ var
   i: Integer;
 
 begin
-  LDDPini := TIniFile.Create(IniFilePath + '\LDDP.ini');
+  LDDPini := TIniFile.Create(IniFilePath + PathDelim + 'LDDP.ini');
 
   Inisection := 'LDDP Main';
 
@@ -2091,13 +2233,10 @@ begin
 
   // Load toolbar settings
   for i := 0 to ComponentCount - 1 do
-    if Components[i] is TToolbar then
-      with Components[i] as TToolbar do
-      begin
-        Visible := LDDPini.ReadBool(IniSection, Name + '_Visible', True);
-        Top := LDDPini.ReadInteger(IniSection, Name + '_Top', Top);
-        Left := LDDPini.ReadInteger(IniSection, Name + '_Left', Left);
-      end;
+    if (Components[i] is TToolbar) and (Components[i] <> FindToolbar) then
+      SetToolbarVisible(Components[i] as TToolbar,
+                        LDDPini.ReadBool(IniSection, Components[i].Name + '_Visible',
+                                         (Components[i] as TToolbar).Visible));
 
   if LDDPini.ReadBool(IniSection, 'acMoveGridFine_Checked', acMoveGridFine.Checked) then
     acMoveGridFine.Execute;
@@ -2142,7 +2281,7 @@ begin
   MetaSections := TStringList.Create;
   MetaSections.Sorted := true;
   CurrentSection := TStringList.Create;
-  MetaMenuIni := TInifile.Create(IniFilePath + '\uiconfig.ini');
+  MetaMenuIni := TInifile.Create(IniFilePath + PathDelim + 'uiconfig.ini');
 
   MetaMenuIni.ReadSection('Meta Menu Items', MetaSections);
 
@@ -2187,8 +2326,8 @@ var
   i: Integer;
 
 begin
-  editor.LDDPOptions.Save(IniFilePath + '\LDDP.ini', 'LDDP Options ' + GetAppVersion(Application.ExeName));
-  LDDPini := TMemIniFile.Create(IniFilePath + '\LDDP.ini');
+  Options.Save(IniFilePath + PathDelim + 'LDDP.ini', 'LDDP Options ' + GetAppVersion(Application.ExeName));
+  LDDPini := TMemIniFile.Create(IniFilePath + PathDelim + 'LDDP.ini');
 
   // Save Main position, size, and toolbar visibility
   Inisection := 'LDDP Main';
@@ -2202,13 +2341,9 @@ begin
 
   // Save toolbar settings
   for i := 0 to ComponentCount - 1 do
-    if Components[i] is TToolbar then
-      with Components[i] as TToolbar do
-      begin
-        LDDPini.WriteBool(IniSection, Name + '_Visible', Visible);
-        LDDPini.WriteInteger(IniSection, Name + '_Top', Top);
-        LDDPini.WriteInteger(IniSection, Name + '_Left', Left);
-      end;
+    if (Components[i] is TToolbar) and (Components[i] <> FindToolbar) then
+      LDDPini.WriteBool(IniSection, Components[i].Name + '_Visible',
+                        (Components[i] as TToolbar).Visible);
 
   LDDPini.WriteBool(IniSection, 'acMoveGridFine_Checked', acMoveGridFine.Checked);
   LDDPini.WriteBool(IniSection, 'acMoveGridMedium_Checked', acMoveGridMedium.Checked);
@@ -2232,11 +2367,16 @@ begin
 end;
 
 function TLDDPMain.tempFileName(index: Integer): string;
-// Creates and returns a unique temporary filename
+// Returns the name of the temporary file that belongs to a document
 begin
-  if (index < (DocTabBar.Tabs.Count)) and (index >= 0) then
-    Result := ExtractFilePath(DocPointerList[DocTabBar.TabIndex]^.Filename) + PathDelim +
-              ChangeFileExt(ExtractFileName(DocPointerList[DocTabBar.TabIndex]^.Filename), '.lddptmp')
+  if (index < DocPointerList.Count) and (index >= 0) then
+  begin
+    if DocPointerList[index]^.Filename = sUntitled then
+      Result := WinTempDir + 'Untitled' + IntToStr(index) + '.lddptmp'
+    else
+      Result := ExtractFilePath(DocPointerList[index]^.Filename) +
+                ChangeFileExt(ExtractFileName(DocPointerList[index]^.Filename), '.lddptmp');
+  end
   else
     Result := '';
 end;
@@ -2251,8 +2391,8 @@ var
     // %4, %5, %6, %7 are the same as %0 to %3 except they use the short form for paths and file-names that means the 8.3 notation of MS-DOS.
 begin
   LongFileName := tempFilename(DocTabBar.TabIndex);
-  ShortFileName := ExtractShortPathName(LongFileName);
-  Result := StringReplace(Result,'%0',LongFileName,[rfReplaceAll]);
+  ShortFileName := GetShortFileName(LongFileName);
+  Result := StringReplace(ExternalPath,'%0',LongFileName,[rfReplaceAll]);
   Result := StringReplace(Result,'%1',ExtractFilePath(LongFileName),[rfReplaceAll]);
   Result := StringReplace(Result,'%2',ChangeFileExt(ExtractFileName(LongFileName),''),[rfReplaceAll]);
   Result := StringReplace(Result,'%3',ChangeFileExt(LongFileName,''),[rfReplaceAll]);
@@ -2264,7 +2404,8 @@ end;
 
 procedure TLDDPMain.FormActivate(Sender: TObject);
 begin
-  editorUpdateUI(Sender, 0);
+  UpdateUI;
+  CheckExternalChanges;
 end;
 
 procedure TLDDPMain.FormClose(Sender: TObject; var Action: TCloseAction);
@@ -2272,32 +2413,25 @@ var
   i: Integer;
 
 begin
-  for i := DocTabBar.Tabs.Count - 1 downto 0 do
+  for i := DocPointerList.Count - 1 downto 0 do
   begin
-    DocTabBar.TabIndex := i;
+    SelectDoc(i);
     if editor.Modified then
       case CloseTabQuery(DocPointerList[i]^.Filename) of
         mrYes: SaveFile(i);
         mrCancel:
         begin
-          DocTabBar.TabIndex := i;
+          SelectDoc(i);
           Action := caNone;
           Exit;
         end;
       end;
-    if FileExists(tempFilename(DocTabBar.TabIndex)) then
-      DeleteFile(tempFilename(DocTabBar.TabIndex));
+    if FileExists(tempFilename(i)) then
+      DeleteFile(tempFilename(i));
   end;
   SaveFormValues;
-  PluginActionList.Free;
-  editor.SetDocPointer(nil);
-  for i :=  DocPointerList.Count - 1 downto 0 do
-  begin
-    editor.ReleaseDocument(DocPointerList[i]^.EditorDoc);
-    Dispose(DocPointerList[i]);
-    DocPointerList.Delete(i);
-  end;
-  DocPointerList.Free;
+  PollTimer.Enabled := False;
+  Closing := True;
 end;
 
 procedure TLDDPMain.tbUserDefinedClick(Sender: TObject);

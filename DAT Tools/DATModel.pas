@@ -816,9 +816,15 @@ end;
 
 procedure TDATModel.InlinePart(Index: Integer; SearchPaths: TStringList = nil);
 
+const
+  // The library folders, as they are spelled on case sensitive file systems
+  // and as LDraw originally spelled them
+  LibraryFolders: array[0..3] of string = ('parts', 'PARTS', 'p', 'P');
+
 var
   InlineFile: TDATModel;
   i: Integer;
+  FileName: string;
 
 begin
   if Count > 0 then
@@ -831,27 +837,28 @@ begin
     begin
       with (Lines[Index] as TDATSubPart) do
       begin
-        if (not Assigned(SearchPaths)) or (SearchPaths.Count = 0) then
+        FileName := FindLDrawFile(strFilePath, SubPart);
+        if FileName = '' then
         begin
-          if FileExists(strFilePath + SubPart) then
-            InlineFile.LoadModel(strFilePath + SubPart)
-          else if FileExists(LDrawBasePath + PathDelim + 'PARTS' + PathDelim + SubPart) then
-            InlineFile.LoadModel(LDrawBasePath + PathDelim + 'PARTS' + PathDelim + SubPart)
-          else if FileExists(LDrawBasePath + PathDelim + 'P' + PathDelim + SubPart) then
-            InlineFile.LoadModel(LDrawBasePath + PathDelim + 'P' + PathDelim + SubPart)
-        end
-        else
-        begin
-          if FileExists(strFilePath + SubPart) then
-            InlineFile.LoadModel(strFilePath + SubPart)
+          if (not Assigned(SearchPaths)) or (SearchPaths.Count = 0) then
+          begin
+            for i := Low(LibraryFolders) to High(LibraryFolders) do
+            begin
+              FileName := FindLDrawFile(LDrawBasePath + PathDelim + LibraryFolders[i], SubPart);
+              if FileName <> '' then
+                Break;
+            end;
+          end
           else
             for i := 0 to SearchPaths.Count - 1 do
-              if FileExists(SearchPaths[i] + PathDelim + SubPart) then
-              begin
-                InlineFile.LoadModel(SearchPaths[i] + PathDelim + SubPart);
+            begin
+              FileName := FindLDrawFile(SearchPaths[i], SubPart);
+              if FileName <> '' then
                 Break;
-              end;
+            end;
         end;
+        if FileName <> '' then
+          InlineFile.LoadModel(FileName);
       end;
 
 

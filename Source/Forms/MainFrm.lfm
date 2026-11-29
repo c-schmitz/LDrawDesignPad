@@ -3,15 +3,11 @@ object LDDPMain: TLDDPMain
   Top = 61
   Width = 900
   Height = 672
-  VertScrollBar.Range = 49
   Caption = 'LDraw Design Pad'
-  Color = clAppWorkSpace
-  Font.Charset = DEFAULT_CHARSET
   Font.Color = clWindowText
   Font.Height = -11
-  Font.Name = 'MS Sans Serif'
+  Font.Name = 'default'
   Font.Style = []
-  FormStyle = fsMDIForm
   Icon.Data = {
     0000010002002020000001000800A80800002600000010100000010008006805
     0000CE0800002800000020000000400000000100080000000000000400000000
@@ -128,14 +124,11 @@ object LDDPMain: TLDDPMain
     00000000000000000000C001000080000000000000000000000080000000C000
     0000E0000000F0000000F8000000FC1F0000FE3F0000}
   Menu = MainMenu1
-  OldCreateOrder = True
   Position = poDesigned
   OnActivate = FormActivate
   OnClose = FormClose
   OnCreate = FormCreate
   OnShow = FormShow
-  PixelsPerInch = 96
-  TextHeight = 13
   object StatusBar: TStatusBar
     Left = 0
     Top = 595
@@ -156,23 +149,52 @@ object LDDPMain: TLDDPMain
         Width = 50
       end>
   end
-  object ControlBar1: TControlBar
+  object ControlBar1: TCoolBar
     Left = 0
     Top = 0
     Width = 884
     Height = 54
     Align = alTop
     AutoSize = True
-    BevelEdges = []
-    BevelInner = bvNone
-    BevelOuter = bvNone
-    Color = clBtnFace
-    ParentBackground = False
-    ParentColor = False
+    Bands = <
+      item
+        Control = tbrFile
+        Width = 167
+      end
+      item
+        Break = False
+        Control = tbrEditing
+        Width = 291
+      end
+      item
+        Break = False
+        Control = tbrTools
+        Width = 213
+      end
+      item
+        Break = False
+        Control = tbrExternalPrograms
+        Width = 129
+      end
+      item
+        Control = tbrMovement
+        Width = 337
+      end
+      item
+        Break = False
+        Control = tbrGrid
+        Width = 121
+      end
+      item
+        Break = False
+        Control = tbrColorReplace
+        Visible = False
+        Width = 429
+      end>
+    EdgeBorders = []
     PopupMenu = ToolbarPopupMenu
-    RowSize = 27
-    TabOrder = 0
     object tbrExternalPrograms: TToolBar
+      Transparent = True
       Left = 649
       Top = 2
       Width = 105
@@ -181,13 +203,10 @@ object LDDPMain: TLDDPMain
       AutoSize = True
       ButtonHeight = 23
       Caption = 'External Programs'
-      Color = clBtnFace
-      DragMode = dmAutomatic
       EdgeInner = esNone
       EdgeOuter = esNone
       Images = ProgramIcons
       Indent = 5
-      ParentColor = False
       ParentShowHint = False
       ShowHint = True
       TabOrder = 0
@@ -229,6 +248,7 @@ object LDDPMain: TLDDPMain
       end
     end
     object tbrFile: TToolBar
+      Transparent = True
       Left = 11
       Top = 2
       Width = 143
@@ -237,13 +257,10 @@ object LDDPMain: TLDDPMain
       AutoSize = True
       ButtonHeight = 23
       Caption = 'Files'
-      Color = clBtnFace
-      DragMode = dmAutomatic
       EdgeInner = esNone
       EdgeOuter = esNone
       Images = ProgramIcons
       Indent = 5
-      ParentColor = False
       ParentShowHint = False
       ShowHint = True
       TabOrder = 1
@@ -280,6 +297,7 @@ object LDDPMain: TLDDPMain
       end
     end
     object tbrEditing: TToolBar
+      Transparent = True
       Left = 167
       Top = 2
       Width = 267
@@ -288,13 +306,10 @@ object LDDPMain: TLDDPMain
       AutoSize = True
       ButtonHeight = 23
       Caption = 'Editing'
-      Color = clBtnFace
-      DragMode = dmAutomatic
       EdgeInner = esNone
       EdgeOuter = esNone
       Images = ProgramIcons
       Indent = 5
-      ParentColor = False
       ParentShowHint = False
       ShowHint = True
       TabOrder = 2
@@ -383,6 +398,7 @@ object LDDPMain: TLDDPMain
       end
     end
     object tbrColorReplace: TToolBar
+      Transparent = True
       Left = 447
       Top = 29
       Width = 405
@@ -392,13 +408,10 @@ object LDDPMain: TLDDPMain
       ButtonHeight = 23
       ButtonWidth = 25
       Caption = 'Color Replace'
-      Color = clBtnFace
-      DragMode = dmAutomatic
       EdgeInner = esNone
       EdgeOuter = esNone
       Images = ProgramIcons
       Indent = 5
-      ParentColor = False
       ParentShowHint = False
       ShowHint = True
       TabOrder = 3
@@ -502,6 +515,7 @@ object LDDPMain: TLDDPMain
       end
     end
     object tbrTools: TToolBar
+      Transparent = True
       Left = 447
       Top = 2
       Width = 189
@@ -510,7 +524,6 @@ object LDDPMain: TLDDPMain
       AutoSize = True
       ButtonHeight = 23
       Caption = 'Tools'
-      DragMode = dmAutomatic
       EdgeInner = esNone
       EdgeOuter = esNone
       Images = ProgramIcons
@@ -561,6 +574,7 @@ object LDDPMain: TLDDPMain
       end
     end
     object tbrMovement: TToolBar
+      Transparent = True
       Left = 11
       Top = 29
       Width = 313
@@ -570,13 +584,10 @@ object LDDPMain: TLDDPMain
       ButtonHeight = 23
       ButtonWidth = 25
       Caption = 'Move and Rotate'
-      Color = clBtnFace
-      DragMode = dmAutomatic
       EdgeInner = esNone
       EdgeOuter = esNone
       Images = ProgramIcons
       Indent = 5
-      ParentColor = False
       ParentShowHint = False
       ShowHint = True
       TabOrder = 5
@@ -651,6 +662,7 @@ object LDDPMain: TLDDPMain
       end
     end
     object tbrGrid: TToolBar
+      Transparent = True
       Left = 337
       Top = 29
       Width = 97
@@ -659,13 +671,10 @@ object LDDPMain: TLDDPMain
       AutoSize = True
       ButtonHeight = 23
       Caption = 'Grid'
-      Color = clBtnFace
-      DragMode = dmAutomatic
       EdgeInner = esNone
       EdgeOuter = esNone
       Images = ProgramIcons
       Indent = 5
-      ParentColor = False
       ParentShowHint = False
       ShowHint = True
       TabOrder = 6
@@ -700,7 +709,7 @@ object LDDPMain: TLDDPMain
       end
     end
   end
-  object ControlBar2: TControlBar
+  object ControlBar2: TPanel
     Left = 0
     Top = 565
     Width = 884
@@ -708,7 +717,6 @@ object LDDPMain: TLDDPMain
     Align = alBottom
     AutoSize = True
     Color = clBtnFace
-    ParentBackground = False
     ParentColor = False
     TabOrder = 2
     object FindToolbar: TToolBar
@@ -719,10 +727,9 @@ object LDDPMain: TLDDPMain
       AutoSize = True
       Caption = 'Find Toolbar'
       Color = clBtnFace
-      Font.Charset = DEFAULT_CHARSET
       Font.Color = clWindowText
       Font.Height = -11
-      Font.Name = 'MS Sans Serif'
+      Font.Name = 'default'
       Font.Style = []
       Images = ProgramIcons
       ParentColor = False
@@ -732,7 +739,6 @@ object LDDPMain: TLDDPMain
         Left = 0
         Top = 0
         Width = 145
-        Height = 21
         TabOrder = 0
       end
       object ToolButton3: TToolButton
@@ -773,22 +779,6 @@ object LDDPMain: TLDDPMain
     Align = alClient
     TabOrder = 3
     OnChange = DocTabBarChange
-    object editor: TScintillaLDDP
-      Left = 4
-      Top = 6
-      Width = 876
-      Height = 501
-      DllModule = 'SciLexer.dll'
-      PopupMenu = EditorPopupMenu
-      Align = alClient
-      OnUpdateUI = editorUpdateUI
-      LDDPOptions.PositionDecAcc = 0
-      LDDPOptions.RotationDecAcc = 0
-      LDDPOptions.OnlyRoundDuringAutoRound = False
-      LDDPOptions.ColorComboSortTerm = csCode
-      GridSetting = gsCoarse
-      MultipleSelection = False
-    end
   end
   object MainMenu1: TMainMenu
     Images = ProgramIcons
@@ -827,7 +817,6 @@ object LDDPMain: TLDDPMain
         Caption = '-'
       end
       object LastOpen1: TMenuItem
-        AutoHotkeys = maManual
         Caption = 'Last opened'
         Enabled = False
       end
@@ -1261,7 +1250,7 @@ object LDDPMain: TLDDPMain
       ShortCut = 16465
       OnExecute = acFileExitExecute
     end
-    object acEditCut: TEditCut
+    object acEditCut: TAction
       Category = 'Editor'
       Caption = '&Cut'
       Enabled = False
@@ -1270,7 +1259,7 @@ object LDDPMain: TLDDPMain
       ShortCut = 16472
       OnExecute = acEditCutExecute
     end
-    object acEditCopy: TEditCopy
+    object acEditCopy: TAction
       Category = 'Editor'
       Caption = 'C&opy'
       Enabled = False
@@ -1279,7 +1268,7 @@ object LDDPMain: TLDDPMain
       ShortCut = 16451
       OnExecute = acEditCopyExecute
     end
-    object acEditPaste: TEditPaste
+    object acEditPaste: TAction
       Category = 'Editor'
       Caption = '&Paste'
       Hint = 'Paste|Paste text from clipboard'
@@ -4084,7 +4073,6 @@ object LDDPMain: TLDDPMain
       000000000000}
   end
   object EditorPopupMenu: TPopupMenu
-    AutoHotkeys = maManual
     Images = ProgramIcons
     Left = 152
     Top = 272

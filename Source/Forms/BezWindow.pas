@@ -20,9 +20,9 @@ unit BezWindow;
 interface
 
 uses
-  Windows, Messages, SysUtils, Variants, Classes, Graphics, Controls, Forms,
-  Dialogs, StdCtrls, ExtCtrls, Math, Registry, IniFiles, DATBase, DATFlexObject,
-  JvEdit, Mask, JvMaskEdit, JvExStdCtrls, JvValidateEdit, Buttons;
+  SysUtils, Variants, Classes, Graphics, Controls, Forms,
+  Dialogs, StdCtrls, ExtCtrls, Math, IniFiles, DATBase, DATFlexObject,
+  Spin, Buttons;
 
 type
   TFlexObjectDlg = class(TForm)
@@ -43,13 +43,13 @@ type
     lblMessage: TLabel;
     lblLength: TLabel;
     lblType2: TLabel;
-    feCP1X: TJvValidateEdit;
-    feCP1Y: TJvValidateEdit;
-    feCP1Z: TJvValidateEdit;
-    feCP2X: TJvValidateEdit;
-    feCP2Y: TJvValidateEdit;
-    feCP2Z: TJvValidateEdit;
-    feLength: TJvValidateEdit;
+    feCP1X: TFloatSpinEdit;
+    feCP1Y: TFloatSpinEdit;
+    feCP1Z: TFloatSpinEdit;
+    feCP2X: TFloatSpinEdit;
+    feCP2Y: TFloatSpinEdit;
+    feCP2Z: TFloatSpinEdit;
+    feLength: TFloatSpinEdit;
     procedure ChangeLength(Sender: TObject);
     procedure EnableUserControlPoints(Sender: TObject);
     procedure FormActivate(Sender: TObject);
@@ -64,7 +64,7 @@ type
 
 implementation
 
-{$R *.dfm}
+{$R *.lfm}
 
 uses
   DATUtils;

@@ -97,31 +97,39 @@ written and may no longer work.
 
 ## Installation
 
-LDDP is a Windows program and needs no installer: unzip a release into a directory of
-your choice and start `LDDesignPad.exe`.
+The released versions of LDDP are Windows programs and need no installer: unzip a
+release into a directory of your choice and start `LDDesignPad.exe`. All versions from
+1.4.0 to 2.0.4 are on the [releases page](https://github.com/c-schmitz/lddp/releases).
 
-Releases are on the
-[SourceForge files page](https://sourceforge.net/projects/lddp/files/). The last build
-committed to the source tree is in [Current Build/](Current%20Build/), together with the
-`SciLexer.dll` it needs.
+The sources in this repository also build on Linux, see
+[Building from source](#building-from-source). There is no release of that version yet.
+The `LDDesignPad.exe` in [Current Build/](Current%20Build/) is the last build of the
+Delphi version; it needs the `SciLexer.dll` next to it.
 
 LDDP stores its settings, including the paths to your LDraw directory and to external
-programs, in the `LDraw.ini` file.
+programs, in `LDDP.ini`. On Windows that file is in `%APPDATA%\LDDP`, on Linux in
+`~/.config/LDDP`.
 
 ## Building from source
 
-LDDP is written in Delphi. The last revisions were developed with **Embarcadero Delphi
-XE2**. You also need these component suites:
+LDDP is written in Object Pascal and builds with [Lazarus](https://www.lazarus-ide.org/)
+and Free Pascal, on Windows and on Linux. Lazarus 3.0 with Free Pascal 3.2.2 was used
+for the port. Nothing else is needed: the editor is SynEdit, which comes with Lazarus.
 
-- [JVCL and JCL](http://jvcl.sourceforge.net) – JVCL 3.45 and JCL 2.4.0 were used.
-  JVCL 2.x and older do not work.
-- DScintilla
-- [Scintilla](https://www.scintilla.org/) – use the `SciLexer.dll` from
-  [Current Build/](Current%20Build/). The LDraw lexer that goes into it is in
-  [Package Modifications/scintilla/](Package%20Modifications/scintilla/).
+Open [Projects/LDDesignPad.lpi](Projects/LDDesignPad.lpi) in Lazarus and choose
+*Run > Build*, or build from the command line:
 
-Then open [Projects/LDDP.groupproj](Projects/LDDP.groupproj). The original instructions
-are in [docs/how to compile this.txt](docs/how%20to%20compile%20this.txt).
+```
+lazbuild Projects/LDDesignPad.lpi
+```
+
+The program is written to [Current Build/](Current%20Build/), next to the
+`uiconfig.ini` it reads at start. More detail is in
+[docs/how to compile this.txt](docs/how%20to%20compile%20this.txt).
+
+Until 2011 LDDP was a Delphi program. The last Delphi sources, which need Delphi XE2,
+JVCL, JCL and DScintilla, are in the history at commit
+[a646552](https://github.com/c-schmitz/lddp/tree/a646552b4d19e1db0d88f857622dc7c3fd7f673c).
 
 ## Repository layout
 
@@ -129,8 +137,8 @@ are in [docs/how to compile this.txt](docs/how%20to%20compile%20this.txt).
 | --- | --- |
 | [Source/](Source/) | The application: forms in `Forms`, units in `Units` |
 | [DAT Tools/](DAT%20Tools/) | The LDraw library: model, math, error check and fixing, colors |
-| [Projects/](Projects/) | Delphi project and project group files |
-| [Package Modifications/](Package%20Modifications/) | The LDraw lexer for Scintilla |
+| [Projects/](Projects/) | The Lazarus project |
+| [Package Modifications/](Package%20Modifications/) | The LDraw lexer for Scintilla, which the Delphi version used |
 | [plugins/](plugins/) | Sample plugins in Delphi and C++, and notes for plugin authors |
 | [Current Build/](Current%20Build/) | The last committed build |
 | [gfx/](gfx/) | Icons and toolbar bitmaps |

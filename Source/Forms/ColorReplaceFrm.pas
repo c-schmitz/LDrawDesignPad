@@ -21,8 +21,8 @@ interface
 
 uses
   Forms, StdCtrls, Buttons, ExtCtrls,Controls, ComCtrls, Classes,
-  ActnList, Dialogs, Graphics, SysUtils, Math, JvExStdCtrls, JvCombobox,
-  JvColorCombo, DATColour, ScintillaLDDP;
+  ActnList, Dialogs, Graphics, SysUtils, Math, ColorBox,
+  DATColour, LDDPEditor;
 
 type
   TLDDPColorReplaceForm = class(TForm)
@@ -34,8 +34,8 @@ type
     BitBtn2: TBitBtn;
     rgOptions: TRadioGroup;
     cbxReplaceEverything: TCheckBox;
-    OldColorCombo: TJvColorComboBox;
-    NewColorCombo: TJvColorComboBox;
+    OldColorCombo: TColorBox;
+    NewColorCombo: TColorBox;
     procedure FormCreate(Sender: TObject);
     procedure cbxReplaceEverythingClick(Sender: TObject);
     procedure FormShow(Sender: TObject);
@@ -43,12 +43,12 @@ type
 
   private
     ColourList: TDATColourList;
-    FEditor: TScintillaLDDP;
-    procedure SetEditor(const Value: TScintillaLDDP);
+    FEditor: TLDDPEditor;
+    procedure SetEditor(const Value: TLDDPEditor);
 
   public
     procedure UpdateColorCombos;
-    property Editor: TScintillaLDDP read FEditor write SetEditor;
+    property Editor: TLDDPEditor read FEditor write SetEditor;
   end;
 
 var
@@ -56,10 +56,10 @@ var
 
 implementation
 
-{$R *.dfm}
+{$R *.lfm}
 
 uses
-  DATBase, DATUtils, JclGraphUtils;
+  DATBase, DATUtils, LDDPColorBox;
 
 procedure TLDDPColorReplaceForm.FormClose(Sender: TObject; var Action: TCloseAction);
 
@@ -67,10 +67,11 @@ var
   i, startline, endline: Integer;
   newcolor, oldcolor: Integer;
 begin
-  if ModalResult = mrOk then
+  if (ModalResult = mrOk) and (NewColorCombo.ItemIndex >= 0) and
+     ((OldColorCombo.ItemIndex >= 0) or cbxReplaceEverything.Checked) then
   begin
-      oldcolor := StrToInt(System.Copy(OldColorCombo.Text, 0, Pos(':', OldColorCombo.Text) - 1));
-      newcolor := StrToInt(System.Copy(NewColorCombo.Text, 0, Pos(':', NewColorCombo.Text) - 1));
+      oldcolor := ColorBoxCode(OldColorCombo);
+      newcolor := ColorBoxCode(NewColorCombo);
       FEditor.ExpandSelection(startline, endline);
 
       if rgOptions.ItemIndex = 0 then
@@ -80,10 +81,15 @@ begin
         endline := FEditor.Lines.Count - 1;
       end;
 
-      for i := startline to endline do
-        if (cbxReplaceEverything.Checked) or
-           (FEditor.GetLineColor(i) = oldcolor) then
-          FEditor.SetLineColor(i, newcolor);
+      FEditor.BeginUndoBlock;
+      try
+        for i := startline to endline do
+          if (cbxReplaceEverything.Checked) or
+             (FEditor.GetLineColor(i) = oldcolor) then
+            FEditor.SetLineColor(i, newcolor);
+      finally
+        FEditor.EndUndoBlock;
+      end;
     end;
   ColourList.Free; 
 end;
@@ -107,7 +113,10 @@ begin
   rgOptions.Items.Add('Replace All');
   rgOptions.ItemIndex := 0;
 
-  line := StrToDat(FEditor.Lines[FEditor.CaretY - 1]);
+  if FEditor.CaretY - 1 < FEditor.Lines.Count then
+    line := StrToDat(FEditor.Lines[FEditor.CaretY - 1])
+  else
+    line := StrToDat('');
 
   if FEditor.SelLength > 0 then
   begin
@@ -120,12 +129,14 @@ begin
     rgOptions.Items.Add('Replace Current Line Only');
     rgOptions.ItemIndex := 1;
     c := ColourList.IndexOfColourCode((line as TDATElement).Color);
-    OldColorCombo.ItemIndex :=
-      OldColorCombo.FindColor(ColourList[c].MainColour);
+    if c >= 0 then
+      OldColorCombo.ItemIndex :=
+        ColorBoxFindColor(OldColorCombo, ColourList[c].MainColour);
   end;
+  line.Free;
 end;
 
-procedure TLDDPColorReplaceForm.SetEditor(const Value: TScintillaLDDP);
+procedure TLDDPColorReplaceForm.SetEditor(const Value: TLDDPEditor);
 begin
   FEditor := Value;
 end;
@@ -147,14 +158,18 @@ begin
   ColourList.SortTerm := FEditor.LDDPOptions.ColorComboSortTerm;
   ColourList.Sort;
 
+  OldColorCombo.Items.Clear;
+  NewColorCombo.Items.Clear;
+
+  // Every colour must be unique in the combo boxes so it can be looked up
   for i := 0 to ColourList.Count - 1 do
   begin
-    while OldColorCombo.FindColor(ColourList[i].MainColour) >= 0 do
-      ColourList[i].MainColour := SetRGBValue(GetColorRed(ColourList[i].MainColour) + 1,
-                                             GetColorGreen(ColourList[i].MainColour) + 1,
-                                             GetColorBlue(ColourList[i].MainColour) + 1);
-      OldColorCombo.AddColor(ColourList[i].MainColour, IntToStr(ColourList[i].Code) + ': ' + StringReplace(ColourList[i].ColourName, '_', ' ', [rfReplaceAll]));
-      NewColorCombo.AddColor(ColourList[i].MainColour, IntToStr(ColourList[i].Code) + ': ' + StringReplace(ColourList[i].ColourName, '_', ' ', [rfReplaceAll]));
+    while ColorBoxFindColor(OldColorCombo, ColourList[i].MainColour) >= 0 do
+      ColourList[i].MainColour := RGBToColor((Red(ColourList[i].MainColour) + 1) and $FF,
+                                             (Green(ColourList[i].MainColour) + 1) and $FF,
+                                             (Blue(ColourList[i].MainColour) + 1) and $FF);
+    ColorBoxAddColor(OldColorCombo, ColourList[i].MainColour, IntToStr(ColourList[i].Code) + ': ' + StringReplace(ColourList[i].ColourName, '_', ' ', [rfReplaceAll]));
+    ColorBoxAddColor(NewColorCombo, ColourList[i].MainColour, IntToStr(ColourList[i].Code) + ': ' + StringReplace(ColourList[i].ColourName, '_', ' ', [rfReplaceAll]));
   end;
 
   // Add undefined colors for legacy color number support
@@ -163,11 +178,11 @@ begin
     begin
       color := DATUtils.DATColour(i, 'Undefined_' + IntToStr(i), i, 0);
       ColourList.Add(color);
-      while OldColorCombo.FindColor(ColourList[ColourList.IndexOfColourCode(i)].MainColour) >= 0 do
+      while ColorBoxFindColor(OldColorCombo, ColourList[ColourList.IndexOfColourCode(i)].MainColour) >= 0 do
         ColourList[ColourList.IndexOfColourCode(i)].MainColour :=
           ColourList[ColourList.IndexOfColourCode(i)].MainColour + 1;
-      OldColorCombo.AddColor(ColourList[ColourList.IndexOfColourCode(i)].MainColour, IntToStr(i) + ': Undefined');
-      NewColorCombo.AddColor(ColourList[ColourList.IndexOfColourCode(i)].MainColour, IntToStr(i) + ': Undefined');
+      ColorBoxAddColor(OldColorCombo, ColourList[ColourList.IndexOfColourCode(i)].MainColour, IntToStr(i) + ': Undefined');
+      ColorBoxAddColor(NewColorCombo, ColourList[ColourList.IndexOfColourCode(i)].MainColour, IntToStr(i) + ': Undefined');
     end;
 end;
 

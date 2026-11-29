@@ -19,9 +19,14 @@ unit LDDPHelperTypes;
 
 interface
 
+uses
+  LDDPEditor;
+
 type
+  // An open document: its editor, its file and the date of that file when it
+  // was last read or written
   TEditorDoc = record
-    EditorDoc: Pointer;
+    Editor: TLDDPEditor;
     Filename: string;
     FileAge: TDateTime;
   end;

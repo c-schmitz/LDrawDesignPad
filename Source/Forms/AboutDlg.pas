@@ -50,10 +50,10 @@ var
 
 implementation
 
-{$R *.dfm}
+{$R *.lfm}
 
 uses
-  windowsspecific;
+  platformspecific;
 
 procedure TLDDPAbout.FormShow(Sender: TObject);
 
