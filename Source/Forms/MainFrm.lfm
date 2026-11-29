@@ -1109,6 +1109,7 @@ object LDDPMain: TLDDPMain
       end
       object ErrorCheck1: TMenuItem
         Caption = 'Error Checking'
+        Visible = False
         Hint = 'Check for errors'
         ImageIndex = 22
         object E1: TMenuItem
@@ -1443,6 +1444,7 @@ object LDDPMain: TLDDPMain
     object acFilePrint: TAction
       Category = 'File'
       Caption = '&Print...'
+      Visible = False
       Hint = 'Print|Print current file'
       ImageIndex = 37
       ShortCut = 16464
@@ -1543,6 +1545,7 @@ object LDDPMain: TLDDPMain
       Category = 'View Menu'
       AutoCheck = True
       Caption = 'Error List'
+      Visible = False
       OnExecute = acErrorListExecute
     end
     object acFileClose: TAction

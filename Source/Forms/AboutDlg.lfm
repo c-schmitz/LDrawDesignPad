@@ -222,8 +222,8 @@ object LDDPAbout: TLDDPAbout
             'LDraw Design Pad also benefits from following open source projec' +
             'ts:'
           ''
-          'JVCL and JCL (http://jvcl.sourceforge.net)'
-          'SynEdit (http://synedit.sourceforge.net)')
+          'Lazarus and Free Pascal (https://www.lazarus-ide.org)'
+          'SynEdit, which comes with Lazarus')
         ScrollBars = ssVertical
         TabOrder = 0
       end
@@ -239,6 +239,25 @@ object LDDPAbout: TLDDPAbout
         Align = alClient
         Lines.Strings = (
           '+ = New feature  * = Bugfix   - = Removed feature'
+          ''
+          'v2.1.0 29 November 2026'
+          '+ LDDP is now built with Lazarus and Free Pascal instead of Delphi. It runs'
+          '  on Linux as well as on Windows, and the Windows version comes as a 64 bit'
+          '  and as a 32 bit program.'
+          '+ New icons, with a set of their own for dark desktop themes.'
+          '+ The interface takes its size from the font of the desktop. The interface'
+          '  size and the size of the toolbar icons can be changed in the options,'
+          '  under Configuration Values > Interface.'
+          '+ LDDP looks for the LDraw library in the directory the environment'
+          '  variable LDRAWDIR names and in the usual places, such as /usr/share/ldraw.'
+          '+ File names in LDraw files are found regardless of upper and lower case.'
+          '+ The settings are stored in LDDP.ini, in %APPDATA%\LDDP on Windows and in'
+          '  ~/.config/LDDP on Linux.'
+          '* The color bar shows the standard colors when the LDraw library is not'
+          '  found, instead of black buttons.'
+          '* All toolbar buttons have hints.'
+          '- Removed L3Lab and BMP2DAT support.'
+          '- The error check and printing are not available in this version.'
           ''
           'v2.0.4'
           '* Fixed several bugs with the color replace dialog'

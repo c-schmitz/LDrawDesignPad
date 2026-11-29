@@ -5,15 +5,37 @@ Contents
 
 1. Installation
 2. Introduction
-3. Plug-In Capabilty
-4. Comments and Bugs
-5. Version History
+3. Bendible Object Generator
+4. Plugin Capability
+5. Comments and Bugs
+6. Credits
+7. Version History
 
 
 1. Installation
 ----------------
 
-Unzip the contents into the directory that you want to install LDDP.
+Windows:
+Unzip the contents into the directory that you want to install LDDP and
+start LDDesignPad.exe. There are two Windows versions. The 64 bit version
+is the one for most computers. The 32 bit version is the one that can load
+plugins written for earlier versions of LDDP.
+
+Linux:
+Unpack the archive into a directory of your choice and start LDDesignPad.
+LDDP needs the GTK 2 libraries (package libgtk2.0-0 on Debian, Ubuntu and
+Linux Mint).
+
+LDDP needs an LDraw parts library. It looks for one in the directory the
+environment variable LDRAWDIR names and in the usual places, such as
+/usr/share/ldraw. Any other location is set in the options, under
+Program Paths.
+
+The uiconfig.ini has to stay in the directory of the program.
+
+LDDP keeps its settings in LDDP.ini, in
+  %APPDATA%\LDDP          on Windows
+  ~/.config/LDDP          on Linux
 
 
 2. Introduction
@@ -29,7 +51,6 @@ Features are:
  -Unlimited Undo/Redo
  -Use/define codesnippets
  -Editing features like Inlining of parts, commenting etc.
- -Seamless integration of L3P error check of parts at a button click
  -Integration of MLCad and LDView or any external program
  -Plugin-Support!!!! Expand LDraw Design Pad with your own plugins in
  C++ or Delphi. Code samples / example plugins are included.
@@ -56,13 +77,17 @@ Select Generate Bendible Object from the Tools menu (Ctrl-B)
 4. Plugin Capability
 --------------------
 
-There is a Delphi/C++ Sample Source in the PluginDir.
+Plugins are Windows libraries (DLLs). There is a Delphi/C++ sample source
+in the plugins directory of the source code.
 
 You should be able to write your own plugin with this in a breeze.
 
 If you need any help writing a plugin or need a new yet unsupported function
 in the plugin header/call then don't hesitate to contact the LDDP team.
 All Plugin dll's are required be in the \Plugins directory.
+
+The plugins written for earlier versions of LDDP are 32 bit libraries.
+Only the 32 bit Windows version of LDDP can load them.
 
 5. Comments and Bugs
 ---------------------
@@ -72,14 +97,11 @@ LDraw Design Pad is distributed under the GPL.
 I invite you to contribute to this project.
 
 Source code and the newest version can be found at 
+ https://github.com/c-schmitz/lddp
+
+There you will find the tracker for bugs and suggestions for features.
+The versions before 2.1 were developed at
  http://www.sourceforge.net/projects/lddp
-
-There you will find forums for discussion and trackers for bugs and 
-suggestions for features.
-
-Note to all plugin authors:
-  As of Version 1.5, LDDP no longer uses the Registry. It now uses the LDraw INI 
-  file for it's configuration settings.
 
 6. Credits
 ----------
@@ -123,11 +145,24 @@ I especially thank you, the user, for downloading this program
 
 + = New feature  * = Bugfix   - = Removed feature
 
-v2.1.0
-+ Another major update with too many changes to list.  I am attempting to get the
-  code ready for a cross platform compile with Lazarus and Freepascal.
-- Removed L3Lab and BMP2DAT support.  BMP2DAT will reappear as an official plugin
-  at a later date.
+v2.1.0 29 November 2026
++ LDDP is now built with Lazarus and Free Pascal instead of Delphi. It runs
+  on Linux as well as on Windows, and the Windows version comes as a 64 bit
+  and as a 32 bit program.
++ New icons, with a set of their own for dark desktop themes.
++ The interface takes its size from the font of the desktop. The interface
+  size and the size of the toolbar icons can be changed in the options,
+  under Configuration Values > Interface.
++ LDDP looks for the LDraw library in the directory the environment
+  variable LDRAWDIR names and in the usual places, such as /usr/share/ldraw.
++ File names in LDraw files are found regardless of upper and lower case.
++ The settings are stored in LDDP.ini, in %APPDATA%\LDDP on Windows and in
+  ~/.config/LDDP on Linux.
+* The color bar shows the standard colors when the LDraw library is not
+  found, instead of black buttons.
+* All toolbar buttons have hints.
+- Removed L3Lab and BMP2DAT support.
+- The error check and printing are not available in this version.
 
 v2.0.4
 * Fixed several bugs with the color replace dialog

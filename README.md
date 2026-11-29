@@ -20,9 +20,12 @@ the viewers and tools you already use with a single click.
 
 ## Project status
 
+The current version is **2.1.0**, released in November 2026. It is the first version
+built with Lazarus and Free Pascal instead of Delphi, and the first that runs on Linux as
+well as on Windows.
+
 This repository is the complete history of LDDP, migrated from the project's Subversion
-repository on SourceForge. Development there ran from April 2003 to November 2011; the
-last version in the tree is **2.1.0**.
+repository on SourceForge, where development ran from April 2003 to November 2011.
 
 ## Screenshots
 
@@ -51,7 +54,7 @@ These screenshots come from the project website and show an early release.
 
 - **Error check** – finds problems such as identical lines, bad vertex sequences,
   all-zero rows and columns and collinear lines, and fixes many of them automatically,
-  one at a time or all at once
+  one at a time or all at once (in the versions up to 2.0.4; not available in 2.1.0)
 - **Inlining** of parts and subparts, also for a multi-line selection
 - **Replace color**, with a color toolbar, and randomize the colors of a selection
 - **Reverse winding** of a polygon, and **combine two triangles into a quad**
@@ -77,6 +80,9 @@ LDDP can be extended with plugins written in Delphi or C++. Plugins are DLLs pla
 the `Plugins` directory next to the executable; each one appears in the *Plugins* menu,
 optionally with its own 16×16 icon.
 
+Plugins are a Windows feature. The plugins written for earlier versions are 32-bit DLLs,
+and only the 32-bit Windows build of LDDP can load them.
+
 Sample plugins with source are in [plugins/](plugins/), together with
 [notes for plugin authors](plugins/plugins-readme.txt).
 
@@ -97,12 +103,18 @@ written and may no longer work.
 
 ## Installation
 
-The released versions of LDDP are Windows programs and need no installer: unzip a
-release into a directory of your choice and start `LDDesignPad.exe`. All versions from
-1.4.0 to 2.0.4 are on the [releases page](https://github.com/c-schmitz/lddp/releases).
+LDDP needs no installer. Download the archive for your system from the
+[releases page](https://github.com/c-schmitz/lddp/releases), unpack it into a directory
+of your choice and start `LDDesignPad`.
 
-The sources in this repository also build on Linux, see
-[Building from source](#building-from-source). There is no release of that version yet.
+| Archive | For |
+| --- | --- |
+| `LDDP-2.1.0-win64.zip` | Windows, 64-bit |
+| `LDDP-2.1.0-win32.zip` | Windows, 32-bit: the version that can load plugins written for earlier versions |
+| `LDDP-2.1.0-linux-x86_64.tar.gz` | Linux, 64-bit; needs the GTK 2 libraries |
+
+The earlier versions, from 1.4.0 to 2.0.4, are on the releases page as well. They are
+Windows programs.
 
 LDDP stores its settings, including the paths to your LDraw directory and to external
 programs, in `LDDP.ini`. On Windows that file is in `%APPDATA%\LDDP`, on Linux in
@@ -162,7 +174,7 @@ JVCL, JCL and DScintilla, are in the history at commit
 
 | Version | Date | Highlights |
 | --- | --- | --- |
-| 2.1.0 | January 2010 – November 2011 | Another major update, preparing for a cross-platform build with Lazarus and Free Pascal; never released |
+| 2.1.0 | November 2026 | Built with Lazarus and Free Pascal; runs on Linux and on 64-bit Windows; new icons, also for dark themes; interface scales with the desktop font |
 | 2.0 | January 2009 | Completely retooled and restructured |
 | 1.5.6 | November 2004 | Color replace toolbar, several user-defined programs, subfile selection |
 | 1.54 | February 2004 | Customizable META menu, triangles to quad, randomize colors |
