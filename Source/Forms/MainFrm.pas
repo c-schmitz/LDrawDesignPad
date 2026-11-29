@@ -1175,7 +1175,7 @@ end;
 procedure TLDDPMain.acHomepageExecute(Sender: TObject);
 // Open LDDP project homepage
 begin
-  OpenInBrowser('http://lddp.sourceforge.net');
+  OpenInBrowser('https://github.com/c-schmitz/lddp');
 end;
 
 procedure TLDDPMain.acMRUListExecute(Sender: TObject);

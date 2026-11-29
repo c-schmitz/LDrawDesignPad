@@ -16,7 +16,7 @@ the viewers and tools you already use with a single click.
 > a tool to re-edit some files in a comfortable way. With ongoing use I expanded the
 > program with more and more features.
 >
-> — from the [project website](https://lddp.sourceforge.net/)
+> — from the original project website
 
 ## Project status
 
@@ -98,8 +98,7 @@ Plugins published by the community include:
 | Rewind | Niels Karsdorp | Rewinds triangles and quads | no longer available |
 
 The downloads are on Orion Pobursky's website. The site that offered Niels Karsdorp's
-plugins is gone, and the addresses on the project's
-[plugins page](https://lddp.sourceforge.net/plugins.htm) no longer work.
+plugins is gone.
 
 ## Installation
 
@@ -211,9 +210,11 @@ option, any later version.
 
 ## Links
 
-- [Project website](https://lddp.sourceforge.net/)
-- [SourceForge project page](https://sourceforge.net/projects/lddp/), with downloads,
-  trackers and forums
+- [Project page on GitHub](https://github.com/c-schmitz/lddp), with
+  [releases](https://github.com/c-schmitz/lddp/releases) and the
+  [issue tracker](https://github.com/c-schmitz/lddp/issues)
+- [Former project page on SourceForge](https://sourceforge.net/projects/lddp/), with the
+  old trackers and forums
 - [LDraw.org](https://www.ldraw.org)
 
 ---

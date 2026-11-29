@@ -22,8 +22,8 @@ A few hints for plugin-authors:
   plugin.  The mask color is Delphi clFuchsia, RGB 255,0,255, any pixel with this color will be
   considered transparent by LDDesignPad
 
-If you have any further questions please don't hesitate to post a message to the forums at:
- http://www.sourceforge.net/projects/lddp
+If you have any further questions please don't hesitate to open an issue at:
+ https://github.com/c-schmitz/lddp/issues
 
 Play well
 
