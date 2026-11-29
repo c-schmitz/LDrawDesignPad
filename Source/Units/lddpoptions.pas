@@ -23,6 +23,12 @@ interface
 uses
   Classes, DATColour, DATBase;
 
+const
+  // Names of the options that are read before the first form is created
+  InterfaceScaleKey = 'InterfaceScale';
+  ToolbarIconSizeKey = 'ToolbarIconSize';
+  DefaultToolbarIconSize = 16;
+
 type
 
   TLDDPOptions = class(TPersistent)
@@ -63,6 +69,8 @@ type
     FColorBarList: TStringList;
     FExternalProgramList: TStringList;
     FEditorStyles: TStringList;
+    FInterfaceScale: Integer;
+    FToolbarIconSize: Integer;
     procedure SetColorBarList(const Value: TStringList);
     procedure SetExternalProgramList(const Value: TStringList);
     procedure SetSearchPaths(const Value: TStringList);
@@ -116,12 +124,60 @@ type
     property ColorBarList: TStringList read FColorBarList write SetColorBarList;
     property ExternalProgramList: TStringList read FExternalProgramList write SetExternalProgramList;
     property EditorStyles: TStringList read FEditorStyles write SetEditorStyles;
+    // Size of the interface in percent, 0 follows the font of the desktop
+    property InterfaceScale: Integer read FInterfaceScale write FInterfaceScale;
+    // Width of the toolbar icons at an interface size of 100 percent
+    property ToolbarIconSize: Integer read FToolbarIconSize write FToolbarIconSize;
   end;
 
 implementation
 
 uses
   SysUtils, IniFiles, DATUtils;
+
+const
+  // The sixteen basic LDraw colours with the values LDConfig.ldr gives them,
+  // blue in the high byte. The colour bar shows them as long as the LDraw
+  // library is not found
+  BasicColours: array[0..15] of record
+    Name: string;
+    Colour: Integer;
+  end = (
+    (Name: 'Black'; Colour: $342A1B),
+    (Name: 'Blue'; Colour: $A85A1E),
+    (Name: 'Green'; Colour: $2B8500),
+    (Name: 'Dark Turquoise'; Colour: $9F9D06),
+    (Name: 'Red'; Colour: $0000B4),
+    (Name: 'Dark Pink'; Colour: $9D35D3),
+    (Name: 'Brown'; Colour: $243354),
+    (Name: 'Light Grey'; Colour: $8D928A),
+    (Name: 'Dark Grey'; Colour: $555954),
+    (Name: 'Light Blue'; Colour: $D9CB97),
+    (Name: 'Bright Green'; Colour: $41AB58),
+    (Name: 'Light Turquoise'; Colour: $A4AA00),
+    (Name: 'Salmon'; Colour: $616DF0),
+    (Name: 'Pink'; Colour: $BBA9F6),
+    (Name: 'Yellow'; Colour: $0AC8FA),
+    (Name: 'White'; Colour: $F4F4F4));
+
+function BasicColourEntry(Code: Integer): string;
+begin
+  Result := '"' + BasicColours[Code].Name + '",' + IntToStr(Code) + ',' +
+            IntToStr(BasicColours[Code].Colour);
+end;
+
+function IsPlaceholderColourList(List: TStrings): Boolean;
+// Earlier versions filled the colour bar with black entries when they did not
+// find the LDraw library, and saved them
+var
+  i: Integer;
+
+begin
+  Result := List.Count > 0;
+  for i := 0 to List.Count - 1 do
+    if List[i] <> '"Black",0,0' then
+      Result := False;
+end;
 
 { TLDDPOptions }
 
@@ -166,6 +222,8 @@ begin
       Self.FColorBarList.Text := ColorBarList.Text;
       Self.FExternalProgramList.Text := ExternalProgramList.Text;
       Self.FEditorStyles.Text := EditorStyles.Text;
+      Self.FInterfaceScale := InterfaceScale;
+      Self.FToolbarIconSize := ToolbarIconSize;
     end
   else
     inherited;
@@ -177,6 +235,8 @@ begin
   FColorBarList := TStringList.Create;
   FExternalProgramList := TStringList.Create;
   FEditorStyles := TStringList.Create;
+  FInterfaceScale := 0;
+  FToolbarIconSize := DefaultToolbarIconSize;
 
   if DirectoryExists(LDrawPath) then
     SetColorListToDefault;
@@ -210,7 +270,9 @@ var
 
 begin
     IniFile := TIniFile.Create(IniFilePath);
-    LDrawPath := IniFile.ReadString(Section, 'LDrawPath', LDrawBasePath);
+    LDrawPath := IniFile.ReadString(Section, 'LDrawPath', '');
+    if LDrawPath = '' then
+      LDrawPath := DefaultLDrawPath;
     LDViewPath := IniFile.ReadString(Section, 'LDViewPath', '');
     MLCadPath := IniFile.ReadString(Section, 'MLCadPath', '');
     L3LabPath := IniFile.ReadString(Section, 'L3LabPath', '');
@@ -241,6 +303,8 @@ begin
     GridCustomY := IniFile.ReadFloat(Section, 'GridCustomY', 2);
     GridCustomZ := IniFile.ReadFloat(Section, 'GridCustomZ', 2);
     GridCustomAngle := IniFile.ReadFloat(Section, 'GridCustomAngle', 22.5);
+    InterfaceScale := IniFile.ReadInteger(Section, InterfaceScaleKey, 0);
+    ToolbarIconSize := IniFile.ReadInteger(Section, ToolbarIconSizeKey, DefaultToolbarIconSize);
 
     SearchPaths.Clear;
     cnt := IniFile.ReadInteger(Section, 'SearchPaths_Count', 0);
@@ -253,6 +317,8 @@ begin
       for i := 0 to cnt - 1 do
         ColorBarList.Add(IniFile.ReadString(Section, 'ColorBarList_' + IntToStr(i), ''))
     else
+      SetColorListToDefault;
+    if IsPlaceholderColourList(ColorBarList) then
       SetColorListToDefault;
 
     ExternalProgramList.Clear;
@@ -310,6 +376,8 @@ begin
   IniFile.WriteFloat(Section, 'GridCustomY', FGridCustomY);
   IniFile.WriteFloat(Section, 'GridCustomZ', FGridCustomZ);
   IniFile.WriteFloat(Section, 'GridCustomAngle', FGridCustomAngle);
+  IniFile.WriteInteger(Section, InterfaceScaleKey, FInterfaceScale);
+  IniFile.WriteInteger(Section, ToolbarIconSizeKey, FToolbarIconSize);
 
   IniFile.WriteInteger(Section, 'SearchPaths_Count', SearchPaths.Count);
   for i := 0 to FSearchPaths.Count - 1 do
@@ -343,24 +411,22 @@ begin
     ColorList := MakeStandardDATColourList;
     ColorList.SortTerm := ColorComboSortTerm;
     ColorList.Sort;
-    cnt := 0;
-    while cnt < 16 do
+    for cnt := 0 to 15 do
     begin
       code := ColorList.IndexOfColourCode(cnt);
       if code >= 0 then
-      begin
         ColorBarList.Add('"' + StringReplace(ColorList[code].ColourName, '_', ' ', [rfReplaceAll]) + '",' +
                            IntToStr(ColorList[code].Code) + ',' +
-                           IntToStr(ColorList[code].MainColour));
-        inc(cnt);
-      end;
+                           IntToStr(ColorList[code].MainColour))
+      else
+        ColorBarList.Add(BasicColourEntry(cnt));
     end;
     ColorList.Free;
   end
   else
   begin
     for cnt := 0 to 15 do
-      ColorBarList.Add('"Black",0,0');
+      ColorBarList.Add(BasicColourEntry(cnt));
   end;
 end;
 

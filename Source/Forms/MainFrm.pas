@@ -23,10 +23,10 @@ uses
   Dialogs, ExtCtrls, Menus, ImgList, Controls, Classes, ActnList, ComCtrls,
   LCLType, LCLIntf, Graphics, Forms, SysUtils, Types, StdCtrls, Buttons,
   Generics.Collections, SynEdit, SynEditTypes, SynHighlighterLDraw,
-  LDDPEditor, lddpoptions, LDDPHelperTypes;
+  LDDPEditor, lddpoptions, LDDPHelperTypes, LDDPInterface;
 
 type
-  TLDDPMain = class(TForm)
+  TLDDPMain = class(TLDDPForm)
     acCommentBlock: TAction;
     acCommentBlock1: TMenuItem;
     acDecIndent: TAction;
@@ -242,7 +242,6 @@ type
     ToolButton37: TToolButton;
     ToolButton38: TToolButton;
     ToolButton43: TToolButton;
-    ToolButton9: TToolButton;
     ToolButton12: TToolButton;
     mnuTools: TMenuItem;
     pmuTools: TMenuItem;
@@ -479,6 +478,8 @@ type
     procedure UpdateUI;
     procedure CheckExternalChanges;
     procedure SetToolbarVisible(Toolbar: TToolBar; AVisible: Boolean);
+    procedure SetupIcons;
+    procedure UpdateToolbarBands;
     procedure editorStatusChange(Sender: TObject; Changes: TSynStatusChanges);
     procedure editorReplaceText(Sender: TObject; const ASearch, AReplace: string;
       Line, Column: Integer; var ReplaceAction: TSynReplaceAction);
@@ -522,7 +523,7 @@ implementation
 {$R *.lfm}
 
 uses
-  AboutDlg, BezWindow, SortDlg, Splash, ColorReplaceFrm,
+  AboutDlg, BezWindow, SortDlg, Splash, ColorReplaceFrm, LDDPIcons,
   SubpartForm, platformspecific, OptionsFrm, FileUtil, Math,
   DATModel, DATUtils, DATCheck, DATErrorFix,
   StrUtils, IniFiles, DATColour, ReplaceDlg, commonprocs,
@@ -1755,6 +1756,41 @@ begin
   DocPointerList := TList<PEditorDoc>.Create;
   Options := TLDDPOptions.Create;
   LDrawSyn := TSynLDrawSyn.Create(Self);
+  SetupIcons;
+end;
+
+procedure TLDDPMain.SetupIcons;
+// Loads the icons in the sizes of the interface and sizes the toolbars for them
+var
+  i, menuWidth, toolbarWidth, buttonSize: Integer;
+  toolbar: TToolBar;
+
+begin
+  menuWidth := ScaleToInterface(16);
+  toolbarWidth := ScaleToInterface(ToolbarIconSize);
+  LoadIcons(ProgramIcons, [menuWidth, toolbarWidth]);
+  ProgramImages := ProgramIcons;
+
+  buttonSize := toolbarWidth + ScaleToInterface(8);
+  for i := 0 to ComponentCount - 1 do
+    if Components[i] is TToolBar then
+    begin
+      toolbar := TToolBar(Components[i]);
+      toolbar.ImagesWidth := toolbarWidth;
+      toolbar.ButtonHeight := buttonSize;
+      toolbar.ButtonWidth := buttonSize;
+    end;
+  UpdateToolbarBands;
+end;
+
+procedure TLDDPMain.UpdateToolbarBands;
+// Gives every toolbar the room its buttons need
+var
+  i: Integer;
+
+begin
+  for i := 0 to ControlBar1.Bands.Count - 1 do
+    ControlBar1.Bands[i].AutosizeWidth;
 end;
 
 procedure TLDDPMain.FormDestroy(Sender: TObject);
@@ -1842,6 +1878,8 @@ begin
     //Load Plugins
     LoadPlugins;
 
+    UpdateToolbarBands;
+
     //Build the MRU list
     UpdateMRU;
 
@@ -1871,38 +1909,13 @@ end;
 
 procedure TLDDPMain.MakeColorBar;
 var
-  ColorButtonBitmap: TBitmap;
   CurrentItem: TStringList;
-  CList: TDATColourList;
   ImageColor: TColor;
-  i, code: Integer;
+  i: Integer;
 
 begin
-  if (Options.ColorBarList.Count < 16) then
-  begin
-    if LDConfigFileName <> '' then
-    begin
-      CList := MakeStandardDATColourList;
-      i := 0;
-      while i < 16 do
-      begin
-        code := CList.IndexOfColourCode(i);
-        if code >= 0 then
-        begin
-          Options.ColorBarList.Add('"' + StringReplace(CList[code].ColourName, '_', ' ', [rfReplaceAll]) + '",' +
-                             IntToStr(CList[code].Code) + ',' +
-                             IntToStr(CList[code].MainColour));
-          inc(i);
-        end;
-      end;
-      CList.Free;
-    end
-    else
-    begin
-      for i := 0 to 15 do
-        Options.ColorBarList.Add('"Black",0,0');
-    end;
-  end;
+  if Options.ColorBarList.Count < 16 then
+    Options.SetColorListToDefault;
 
   CurrentItem := TStringList.Create;
   if Options.ColorBarList.Count >= 16 then
@@ -1910,29 +1923,13 @@ begin
     begin
       CurrentItem.CommaText := Options.ColorBarList[i];
       ImageColor := StrToInt(CurrentItem[2]);
-      ColorButtonBitmap := TBitmap.Create;
-      ColorButtonBitmap.Width := 16;
-      ColorButtonBitmap.Height := 16;
-      ColorButtonBitmap.PixelFormat := pf24bit;
-
-      with ColorButtonBitmap.Canvas do
-      begin
-        Pen.Color := $00000000;
-        Brush.Color := clFuchsia;
-        FillRect(Rect(0,0,16,16));
-        Brush.Color := ImageColor;
-        FillRect(Rect(2,2,14,14));
-        Polygon([Point(1,1), Point(1,14), Point (14,14), Point(14,1)]);
-      end;
-
       with LDDPMain.tbrColorReplace.Buttons[i] do
       begin
-        ImageIndex := LDDPMain.ProgramIcons.AddMasked(ColorButtonBitmap, clFuchsia);
+        ImageIndex := AddColorSwatch(LDDPMain.ProgramIcons, ImageColor);
         Hint := CurrentItem[0] + ' ' + CurrentItem[1];
         Caption := CurrentItem[0] + ' ' + CurrentItem[1];
         Tag := StrToInt(CurrentItem[1]);
       end;
-      ColorButtonBitmap.Free;
   end;
   CurrentItem.Free;
 end;

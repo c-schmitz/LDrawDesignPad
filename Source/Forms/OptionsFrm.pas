@@ -23,10 +23,10 @@ uses
   Dialogs, Forms, SysUtils, Graphics,
   ImgList, Controls, Inifiles, StdCtrls,
   ExtCtrls, ComCtrls, Buttons, Classes,
-  Menus, Spin, EditBtn, ColorBox, lddpoptions;
+  Menus, Spin, EditBtn, ColorBox, lddpoptions, LDDPInterface;
 
 type
-  TLDDPOptionsForm = class(TForm)
+  TLDDPOptionsForm = class(TLDDPForm)
     Panel1: TPanel;
     BitBtn1: TBitBtn;
     btnCancel: TBitBtn;
@@ -131,6 +131,12 @@ type
     Label29: TLabel;
     Label30: TLabel;
     ColorSortOption: TComboBox;
+    tsInterface: TTabSheet;
+    lbInterfaceScale: TLabel;
+    lbToolbarIconSize: TLabel;
+    lbInterfaceRestart: TLabel;
+    InterfaceScaleBox: TComboBox;
+    ToolbarIconSizeBox: TComboBox;
     LDrawPathEditIcon: TImage;
     LDViewPathEditIcon: TImage;
     MLCadPAthEditIcon: TImage;
@@ -210,6 +216,7 @@ type
     procedure UpdateSearchPathList;
     procedure UpdateOptions;
     procedure UpdatePathIcon(Found: Boolean; Icon: TImage);
+    procedure LoadOptionImages;
     procedure AssignValuesFromHighligher(index: Integer);
     procedure AssignValuesToHighligher(index: Integer);
 
@@ -222,7 +229,14 @@ implementation
 
 uses
   ActnList, DATBase, DATUtils, DATColour, StrUtils, LDDPColorBox,
-  SynHighlighterLDraw, platformspecific;
+  SynHighlighterLDraw, platformspecific, LDDPIcons;
+
+const
+  // Interface sizes in percent the options offer; 0 is the automatic size
+  InterfaceScaleChoices: array[0..6] of Integer = (0, 100, 125, 150, 175, 200, 250);
+  // Toolbar icon widths the options offer: small, medium, large, very large
+  ToolbarIconSizeChoices: array[0..3] of Integer = (16, 20, 24, 32);
+
 
 {$R *.lfm}
 
@@ -260,6 +274,10 @@ begin
     2: LDDPOptions.ColorComboSortTerm := csMainColour;
     else LDDPOptions.ColorComboSortTerm := csCode;
   end;
+  if InterfaceScaleBox.ItemIndex >= 0 then
+    LDDPOptions.InterfaceScale := InterfaceScaleChoices[InterfaceScaleBox.ItemIndex];
+  if ToolbarIconSizeBox.ItemIndex >= 0 then
+    LDDPOptions.ToolbarIconSize := ToolbarIconSizeChoices[ToolbarIconSizeBox.ItemIndex];
   LDDPOptions.GridCoarseX := seGridCoarseX.Value;
   LDDPOptions.GridCoarseY := seGridCoarseY.Value;
   LDDPOptions.GridCoarseZ := seGridCoarseZ.Value;
@@ -279,6 +297,43 @@ begin
   LDDPOptions.Username := edName.Text;
   LDDPOptions.UserPTName := edUsername.Text;
   LDDPOptions.UserEmail := edEmail.Text;
+end;
+
+procedure TLDDPOptionsForm.LoadOptionImages;
+// Takes the marks for valid and invalid paths and the icons of the browse
+// buttons from the program icons, in the size of the interface
+var
+  i: Integer;
+  Bmp: TBitmap;
+
+begin
+  if ProgramImages = nil then
+    Exit;
+
+  OptionImages.Clear;
+  OptionImages.Width := ProgramImages.Width;
+  OptionImages.Height := ProgramImages.Height;
+  Bmp := TBitmap.Create;
+  try
+    ProgramImages.GetBitmap(IconOK, Bmp);
+    OptionImages.Add(Bmp, nil);
+    ProgramImages.GetBitmap(IconCancel, Bmp);
+    OptionImages.Add(Bmp, nil);
+  finally
+    Bmp.Free;
+  end;
+
+  for i := 0 to ComponentCount - 1 do
+    if Components[i] is TDirectoryEdit then
+    begin
+      TDirectoryEdit(Components[i]).Images := ProgramImages;
+      TDirectoryEdit(Components[i]).ImageIndex := IconOpen;
+    end
+    else if Components[i] is TFileNameEdit then
+    begin
+      TFileNameEdit(Components[i]).Images := ProgramImages;
+      TFileNameEdit(Components[i]).ImageIndex := IconOpen;
+    end;
 end;
 
 procedure TLDDPOptionsForm.UpdatePathIcon(Found: Boolean; Icon: TImage);
@@ -341,6 +396,14 @@ begin
     csMainColour: ColorSortOption.ItemIndex := 2;
     else ColorSortOption.ItemIndex := 0;
   end;
+  InterfaceScaleBox.ItemIndex := 0;
+  for i := Low(InterfaceScaleChoices) to High(InterfaceScaleChoices) do
+    if InterfaceScaleChoices[i] = LDDPOptions.InterfaceScale then
+      InterfaceScaleBox.ItemIndex := i;
+  ToolbarIconSizeBox.ItemIndex := 0;
+  for i := Low(ToolbarIconSizeChoices) to High(ToolbarIconSizeChoices) do
+    if ToolbarIconSizeChoices[i] = LDDPOptions.ToolbarIconSize then
+      ToolbarIconSizeBox.ItemIndex := i;
   seGridCoarseX.Value := LDDPOptions.GridCoarseX;
   seGridCoarseY.Value := LDDPOptions.GridCoarseY;
   seGridCoarseZ.Value := LDDPOptions.GridCoarseZ;
@@ -843,6 +906,16 @@ var
 begin
   FLDDPOptions := TLDDPOptions.Create;
   FLoadingStyle := False;
+
+  SetButtonIcon(btnPathUp, IconArrowUp);
+  SetButtonIcon(btnPathDown, IconArrowDown);
+  SetButtonIcon(btnColorRestore, IconReset);
+  LoadOptionImages;
+
+  InterfaceScaleBox.Items.Clear;
+  InterfaceScaleBox.Items.Add('Automatic (' + IntToStr(AutomaticInterfaceScale) + ' %)');
+  for i := Low(InterfaceScaleChoices) + 1 to High(InterfaceScaleChoices) do
+    InterfaceScaleBox.Items.Add(IntToStr(InterfaceScaleChoices[i]) + ' %');
 
   // The fonts and the names of the editor styles
   FontBox.Items.Assign(Screen.Fonts);

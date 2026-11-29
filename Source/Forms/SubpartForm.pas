@@ -21,10 +21,10 @@ interface
 
 uses
   SysUtils, Variants, Classes, Graphics, Controls, Forms,
-  Dialogs, StdCtrls, Buttons, ExtCtrls;
+  Dialogs, StdCtrls, Buttons, ExtCtrls, LDDPInterface;
 
 type
-  TLDDPSubFileDlg = class(TForm)
+  TLDDPSubFileDlg = class(TLDDPForm)
     edFilename: TEdit;
     edAuthor: TEdit;
     rgType: TRadioGroup;

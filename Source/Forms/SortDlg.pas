@@ -21,10 +21,10 @@ interface
 
 uses
   SysUtils, Variants, Classes, Graphics, Controls, Forms,
-  Dialogs, StdCtrls, Buttons, ExtCtrls;
+  Dialogs, StdCtrls, Buttons, ExtCtrls, LDDPInterface;
 
 type
-  TLDDPSortDlg = class(TForm)
+  TLDDPSortDlg = class(TLDDPForm)
     rgScope: TRadioGroup;
     cbSort1: TComboBox;
     Label1: TLabel;

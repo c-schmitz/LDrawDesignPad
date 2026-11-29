@@ -10,6 +10,7 @@ backup/
 *.rsj
 *.bak
 
-# The program built on Linux and macOS (the Windows build is LDDesignPad.exe)
+# The program
 /Current Build/LDDesignPad
+/Current Build/LDDesignPad.exe
 /Current Build/LDDesignPad.dbg

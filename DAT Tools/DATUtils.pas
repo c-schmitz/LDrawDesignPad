@@ -46,6 +46,7 @@ function BGRtoRGB(const clr: TColor): TColor;
 function MakeStandardDATColourList: TDATColourList;
 function FindLDrawFile(const Directory, FileName: string): string;
 function LDConfigFileName: string;
+function DefaultLDrawPath: string;
 function CombineGeometrics(const line1, line2: TDATGeometric): TDATQuad;
 function SameDATLine(line1, line2: TDATType): Boolean;
 
@@ -385,6 +386,36 @@ begin
               Result := False
   else
     Result := False;
+end;
+
+function DefaultLDrawPath: string;
+// The LDraw library of this computer: the directory the environment variable
+// LDRAWDIR names, or the first of the usual places that holds a library.
+// Returns the current base path if there is none
+const
+{$IFDEF UNIX}
+  UsualPlaces: array[0..2] of string = ('/usr/share/ldraw', '/usr/local/share/ldraw', '~/ldraw');
+{$ELSE}
+  UsualPlaces: array[0..2] of string = ('C:\Lego\LDRAW', 'C:\LDraw', 'C:\Program Files\LDraw');
+{$ENDIF}
+var
+  i: Integer;
+  Place: string;
+
+begin
+  for i := -1 to High(UsualPlaces) do
+  begin
+    if i < 0 then
+      Place := GetEnvironmentVariable('LDRAWDIR')
+    else
+      Place := StringReplace(UsualPlaces[i], '~', ExcludeTrailingPathDelimiter(GetUserDir), []);
+    if (Place <> '') and (FindLDrawFile(Place, 'LDConfig.ldr') <> '') then
+    begin
+      Result := ExcludeTrailingPathDelimiter(Place);
+      Exit;
+    end;
+  end;
+  Result := LDrawBasePath;
 end;
 
 function LDConfigFileName: string;

@@ -103,12 +103,19 @@ release into a directory of your choice and start `LDDesignPad.exe`. All version
 
 The sources in this repository also build on Linux, see
 [Building from source](#building-from-source). There is no release of that version yet.
-The `LDDesignPad.exe` in [Current Build/](Current%20Build/) is the last build of the
-Delphi version; it needs the `SciLexer.dll` next to it.
 
 LDDP stores its settings, including the paths to your LDraw directory and to external
 programs, in `LDDP.ini`. On Windows that file is in `%APPDATA%\LDDP`, on Linux in
 `~/.config/LDDP`.
+
+LDDP needs an LDraw parts library. It looks for one in the directory the environment
+variable `LDRAWDIR` names and in the usual places, such as `/usr/share/ldraw`, where the
+`ldraw-parts` package of Debian and Ubuntu installs it. Any other location is set under
+*Tools > Options > Program Paths*.
+
+The interface takes its size from the font of your desktop, and its icons come in a
+variant for dark themes. Both the interface size and the size of the toolbar icons can
+be changed under *Tools > Options > Configuration Values > Interface*.
 
 ## Building from source
 
@@ -127,6 +134,11 @@ The program is written to [Current Build/](Current%20Build/), next to the
 `uiconfig.ini` it reads at start. More detail is in
 [docs/how to compile this.txt](docs/how%20to%20compile%20this.txt).
 
+The icons are SVG files in [gfx/icons/](gfx/icons/). Lazarus cannot render SVG, so
+[gfx/icons/render.sh](gfx/icons/render.sh) renders them in several sizes into
+`Source/Units/lddpicons.res`, which is part of the repository. The script is only
+needed after an icon has changed.
+
 Until 2011 LDDP was a Delphi program. The last Delphi sources, which need Delphi XE2,
 JVCL, JCL and DScintilla, are in the history at commit
 [a646552](https://github.com/c-schmitz/lddp/tree/a646552b4d19e1db0d88f857622dc7c3fd7f673c).
@@ -138,10 +150,9 @@ JVCL, JCL and DScintilla, are in the history at commit
 | [Source/](Source/) | The application: forms in `Forms`, units in `Units` |
 | [DAT Tools/](DAT%20Tools/) | The LDraw library: model, math, error check and fixing, colors |
 | [Projects/](Projects/) | The Lazarus project |
-| [Package Modifications/](Package%20Modifications/) | The LDraw lexer for Scintilla, which the Delphi version used |
 | [plugins/](plugins/) | Sample plugins in Delphi and C++, and notes for plugin authors |
-| [Current Build/](Current%20Build/) | The last committed build |
-| [gfx/](gfx/) | Icons and toolbar bitmaps |
+| [Current Build/](Current%20Build/) | Where the program is built, with the `uiconfig.ini` it needs |
+| [gfx/](gfx/) | The program icon and, in `icons`, the toolbar icons as SVG |
 | [docs/](docs/) | The original readme with the full version history, build notes and the license |
 
 ## History

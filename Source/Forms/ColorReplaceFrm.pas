@@ -22,10 +22,10 @@ interface
 uses
   Forms, StdCtrls, Buttons, ExtCtrls,Controls, ComCtrls, Classes,
   ActnList, Dialogs, Graphics, SysUtils, Math, ColorBox,
-  DATColour, LDDPEditor;
+  DATColour, LDDPEditor, LDDPInterface;
 
 type
-  TLDDPColorReplaceForm = class(TForm)
+  TLDDPColorReplaceForm = class(TLDDPForm)
     GroupBox1: TGroupBox;
     Label1: TLabel;
     Label2: TLabel;

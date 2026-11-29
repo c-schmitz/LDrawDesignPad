@@ -48,15 +48,20 @@ uses
   LDDPEditor,
   SynHighlighterLDraw,
   LDDPColorBox,
+  LDDPIcons,
+  LDDPInterface,
   LDDPHelperTypes;
 
 {$R *.res}
 
 begin
   RequireDerivedFormResource := True;
-  Application.Scaled := True;
+  // LDDP scales its forms itself, see LDDPInterface
+  Application.Scaled := False;
   Application.Title := 'LDraw Design Pad';
   Application.Initialize;
+  LoadInterfaceOptions(IniFilePath + DirectorySeparator + 'LDDP.ini',
+                       'LDDP Options ' + GetAppVersion(Application.ExeName));
   Application.CreateForm(TLDDPMain, LDDPMain);
   Application.CreateForm(TLDDPReplaceDlg, LDDPReplaceDlg);
   Application.Run;

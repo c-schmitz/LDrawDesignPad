@@ -21,10 +21,10 @@ interface
 
 uses
   Types, Classes, Variants, Graphics, Controls, Forms, Dialogs, StdCtrls,
-  ExtCtrls, SysUtils, Buttons, ComCtrls;
+  ExtCtrls, SysUtils, Buttons, ComCtrls, LDDPInterface;
   
 type
-  TLDDPAbout = class(TForm)
+  TLDDPAbout = class(TLDDPForm)
     Panel1: TPanel;
     ProgramIcon: TImage;
     ProductName: TLabel;

@@ -21,10 +21,10 @@ interface
 
 uses
   SysUtils, Classes, Graphics, Controls, Forms, Dialogs,
-  StdCtrls, ExtCtrls, SynEditTypes;
+  StdCtrls, ExtCtrls, SynEditTypes, LDDPInterface;
 
 type
-  TLDDPReplaceDlg = class(TForm)
+  TLDDPReplaceDlg = class(TLDDPForm)
     Label1: TLabel;
     cbSearchText: TComboBox;
     rgSearchDirection: TRadioGroup;

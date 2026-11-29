@@ -22,10 +22,10 @@ interface
 uses
   SysUtils, Variants, Classes, Graphics, Controls, Forms,
   Dialogs, StdCtrls, ExtCtrls, Math, IniFiles, DATBase, DATFlexObject,
-  Spin, Buttons;
+  Spin, Buttons, LDDPInterface;
 
 type
-  TFlexObjectDlg = class(TForm)
+  TFlexObjectDlg = class(TLDDPForm)
     lblType: TLabel;
     btnGenerate: TButton;
     btnCancel: TButton;
