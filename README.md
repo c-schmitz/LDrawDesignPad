@@ -128,7 +128,8 @@ The program is written to [Current Build/](Current%20Build/), next to the
 [docs/how to compile this.txt](docs/how%20to%20compile%20this.txt).
 
 Until 2011 LDDP was a Delphi program. The last Delphi sources, which need Delphi XE2,
-JVCL, JCL and DScintilla, are on the `main` branch.
+JVCL, JCL and DScintilla, are in the history at commit
+[a646552](https://github.com/c-schmitz/lddp/tree/a646552b4d19e1db0d88f857622dc7c3fd7f673c).
 
 ## Repository layout
 
