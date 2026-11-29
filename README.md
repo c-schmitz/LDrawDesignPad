@@ -147,16 +147,16 @@ JVCL, JCL and DScintilla, are on the `main` branch.
 
 | Version | Date | Highlights |
 | --- | --- | --- |
-| 0.3 | February 2002 | First version |
-| 1.0 | July 2002 | Printing, working plugin samples |
-| 1.4 | January 2003 | Automatic fixing of L3P error messages |
-| 1.5a | May 2003 | Published as open source |
-| 1.5b | July 2003 | Rewrite; built-in error check; settings moved to `LDraw.ini`; reverse winding |
-| 1.52 | December 2003 | LSynth, bendable object generator, auto rounding |
-| 1.54 | February 2004 | Customizable META menu, triangles to quad, randomize colors |
+| 2.1.0 | January 2010 – November 2011 | Another major update, preparing for a cross-platform build with Lazarus and Free Pascal; never released |
+| 2.0 | January 2009 | Completely retooled and restructured |
 | 1.5.6 | November 2004 | Color replace toolbar, several user-defined programs, subfile selection |
-| 2.0 | | Completely retooled and restructured |
-| 2.1.0 | | Another major update, preparing for a cross-platform build with Lazarus and Free Pascal |
+| 1.54 | February 2004 | Customizable META menu, triangles to quad, randomize colors |
+| 1.52 | December 2003 | LSynth, bendable object generator, auto rounding |
+| 1.5b | July 2003 | Rewrite; built-in error check; settings moved to `LDraw.ini`; reverse winding |
+| 1.5a | May 2003 | Published as open source |
+| 1.4 | January 2003 | Automatic fixing of L3P error messages |
+| 1.0 | July 2002 | Printing, working plugin samples |
+| 0.3 | February 2002 | First version |
 
 The complete list of changes is in [docs/readme.txt](docs/readme.txt).
 
