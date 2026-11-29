@@ -17,7 +17,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 -------------------------------------------------------------------------------}
 { LDraw highlighter for SynEdit.
 
-  This is a port of the Scintilla lexer LDDP used before (LexLDraw.cxx). It
+  This is a port of the Scintilla lexer the Delphi version of LDDP used. It
   produces the same nineteen styles, numbered the same way, so that the editor
   styles stored in the options keep their meaning. }
 unit SynHighlighterLDraw;
