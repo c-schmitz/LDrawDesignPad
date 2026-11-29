@@ -88,18 +88,18 @@ Sample plugins with source are in [plugins/](plugins/), together with
 
 Plugins published by the community include:
 
-| Plugin | Author | What it does |
-| --- | --- | --- |
-| DeSubPart | Orion Pobursky | Inlines all subparts, but leaves part files alone |
-| Minifig Generator | Orion Pobursky | Builds a minifig for you |
-| Wheel Generator | Niels Karsdorp | |
-| Track Generator | Niels Karsdorp | |
-| Bracelet Generator | Niels Karsdorp | |
-| Rewind | Niels Karsdorp | |
+| Plugin | Author | What it does | Download |
+| --- | --- | --- | --- |
+| DeSubPart | Orion Pobursky | Inlines all subparts, but leaves part files alone | [pluginDeSubPart.zip](https://www.pobursky.com/common/files/pluginDeSubPart.zip) |
+| Minifig Generator | Orion Pobursky | Builds a minifig for you | [PluginMinifig.zip](https://www.pobursky.com/common/files/PluginMinifig.zip) |
+| Wheel Generator | Niels Karsdorp | Creates aligned combinations of wheel holder, wheels and tyres | no longer available |
+| Track Generator | Niels Karsdorp | Lays track and sleepers, also in curves | no longer available |
+| Bracelet Generator | Niels Karsdorp | Creates Scala jewelry bracelets and tiles | no longer available |
+| Rewind | Niels Karsdorp | Rewinds triangles and quads | no longer available |
 
-The download locations given on the project's
-[plugins page](https://lddp.sourceforge.net/plugins.htm) date from the time the page was
-written and may no longer work.
+The downloads are on Orion Pobursky's website. The site that offered Niels Karsdorp's
+plugins is gone, and the addresses on the project's
+[plugins page](https://lddp.sourceforge.net/plugins.htm) no longer work.
 
 ## Installation
 
