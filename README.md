@@ -20,9 +20,10 @@ the viewers and tools you already use with a single click.
 
 ## Project status
 
-The current version is **2.1.0**, released in November 2026. It is the first version
-built with Lazarus and Free Pascal instead of Delphi, and the first that runs on Linux as
-well as on Windows.
+The current version is **2.1.1**, released in December 2026, which fixes a crash on
+startup in 2.1.0. Version 2.1.0, released in November 2026, is the first version built
+with Lazarus and Free Pascal instead of Delphi, and the first that runs on Linux as well
+as on Windows.
 
 This repository is the complete history of LDDP, migrated from the project's Subversion
 repository on SourceForge, where development ran from April 2003 to November 2011.
@@ -54,7 +55,7 @@ These screenshots come from the project website and show an early release.
 
 - **Error check** – finds problems such as identical lines, bad vertex sequences,
   all-zero rows and columns and collinear lines, and fixes many of them automatically,
-  one at a time or all at once (in the versions up to 2.0.4; not available in 2.1.0)
+  one at a time or all at once (in the versions up to 2.0.4; not available since 2.1.0)
 - **Inlining** of parts and subparts, also for a multi-line selection
 - **Replace color**, with a color toolbar, and randomize the colors of a selection
 - **Reverse winding** of a polygon, and **combine two triangles into a quad**
@@ -108,9 +109,9 @@ of your choice and start `LDDesignPad`.
 
 | Archive | For |
 | --- | --- |
-| `LDDP-2.1.0-win64.zip` | Windows, 64-bit |
-| `LDDP-2.1.0-win32.zip` | Windows, 32-bit: the version that can load plugins written for earlier versions |
-| `LDDP-2.1.0-linux-x86_64.tar.gz` | Linux, 64-bit; needs the GTK 2 libraries |
+| `LDDP-2.1.1-win64.zip` | Windows, 64-bit |
+| `LDDP-2.1.1-win32.zip` | Windows, 32-bit: the version that can load plugins written for earlier versions |
+| `LDDP-2.1.1-linux-x86_64.tar.gz` | Linux, 64-bit; needs the GTK 2 libraries |
 
 The earlier versions, from 1.4.0 to 2.0.4, are on the releases page as well. They are
 Windows programs.
@@ -173,6 +174,7 @@ JVCL, JCL and DScintilla, are in the history at commit
 
 | Version | Date | Highlights |
 | --- | --- | --- |
+| 2.1.1 | December 2026 | Fixes the access violation on startup after the fine, medium or custom grid was chosen; the options are kept when LDDP is updated |
 | 2.1.0 | November 2026 | Built with Lazarus and Free Pascal; runs on Linux and on 64-bit Windows; new icons, also for dark themes; interface scales with the desktop font |
 | 2.0 | January 2009 | Completely retooled and restructured |
 | 1.5.6 | November 2004 | Color replace toolbar, several user-defined programs, subfile selection |

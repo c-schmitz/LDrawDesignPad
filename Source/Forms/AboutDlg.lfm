@@ -240,6 +240,12 @@ object LDDPAbout: TLDDPAbout
         Lines.Strings = (
           '+ = New feature  * = Bugfix   - = Removed feature'
           ''
+          'v2.1.1 11 December 2026'
+          '* LDDP no longer crashes with an access violation on startup, or when it'
+          '  opens a file, after the fine, medium or custom grid was chosen.'
+          '* The options are kept when LDDP is updated. Until now every new version'
+          '  started with the default options.'
+          ''
           'v2.1.0 29 November 2026'
           '+ LDDP is now built with Lazarus and Free Pascal instead of Delphi. It runs'
           '  on Linux as well as on Windows, and the Windows version comes as a 64 bit'
