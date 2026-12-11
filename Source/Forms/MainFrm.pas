@@ -1307,25 +1307,25 @@ end;
 
 procedure TLDDPMain.acMoveGridCoarseExecute(Sender: TObject);
 begin
-  if acMoveGridCoarse.Checked then
+  if acMoveGridCoarse.Checked and Assigned(editor) then
     editor.GridSetting := gsCoarse;
 end;
 
 procedure TLDDPMain.acMoveGridCustomExecute(Sender: TObject);
 begin
-  if acMoveGridCustom.Checked then
+  if acMoveGridCustom.Checked and Assigned(editor) then
     editor.GridSetting := gsCustom;
 end;
 
 procedure TLDDPMain.acMoveGridMediumExecute(Sender: TObject);
 begin
-  if acMoveGridMedium.Checked then
+  if acMoveGridMedium.Checked and Assigned(editor) then
     editor.GridSetting := gsMedium;
 end;
 
 procedure TLDDPMain.acMoveGridFineExecute(Sender: TObject);
 begin
-  if acMoveGridFine.Checked then
+  if acMoveGridFine.Checked and Assigned(editor) then
     editor.GridSetting := gsFine;
 end;
 
@@ -2235,14 +2235,16 @@ begin
                         LDDPini.ReadBool(IniSection, Components[i].Name + '_Visible',
                                          (Components[i] as TToolbar).Visible));
 
+  // Only check the grid action: no document is open yet, and every editor
+  // takes the grid setting from the checked action when it is created
   if LDDPini.ReadBool(IniSection, 'acMoveGridFine_Checked', acMoveGridFine.Checked) then
-    acMoveGridFine.Execute;
+    acMoveGridFine.Checked := True;
   if LDDPini.ReadBool(IniSection, 'acMoveGridMedium_Checked', acMoveGridMedium.Checked) then
-    acMoveGridMedium.Execute;
+    acMoveGridMedium.Checked := True;
   if LDDPini.ReadBool(IniSection, 'acMoveGridCoarse_Checked', acMoveGridCoarse.Checked) then
-    acMoveGridCoarse.Execute;
+    acMoveGridCoarse.Checked := True;
   if LDDPini.ReadBool(IniSection, 'acMoveGridCustom_Checked', acMoveGridCustom.Checked) then
-    acMoveGridCustom.Execute;
+    acMoveGridCustom.Checked := True;
   if LDDPini.ReadBool(IniSection, 'acPollEnablePolling_Checked', acPollEnablePolling.Checked) then
     acPollEnablePolling.Execute;
   if LDDPini.ReadBool(IniSection, 'acPollToSelectedLine_Checked', acPollToSelectedLine.Checked) then
