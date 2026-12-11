@@ -529,6 +529,30 @@ uses
   StrUtils, IniFiles, DATColour, ReplaceDlg, commonprocs,
   LCLProc, DATBase;
 
+const
+  // The section of LDDP.ini that holds the options
+  OptionsSection = 'LDDP Options';
+  // 2.1.0 named that section after its version
+  OptionsSection210 = 'LDDP Options 2.1.0.0';
+
+function OptionsSectionToLoad(const IniFileName: string): string;
+// The section to load the options from: the one of 2.1.0 as long as the
+// options have not been saved in their own section yet
+var
+  IniFile: TIniFile;
+
+begin
+  Result := OptionsSection;
+  IniFile := TIniFile.Create(IniFileName);
+  try
+    if not IniFile.SectionExists(OptionsSection) and
+       IniFile.SectionExists(OptionsSection210) then
+      Result := OptionsSection210;
+  finally
+    IniFile.Free;
+  end;
+end;
+
 // Document handling
 
 function TLDDPMain.editor: TLDDPEditor;
@@ -1851,7 +1875,8 @@ begin
 
     //Load form parameters from INI file
     if Assigned(Options) then
-      Options.Load(IniFilePath + PathDelim + 'LDDP.ini', 'LDDP Options ' + GetAppVersion(Application.ExeName));
+      Options.Load(IniFilePath + PathDelim + 'LDDP.ini',
+                   OptionsSectionToLoad(IniFilePath + PathDelim + 'LDDP.ini'));
 
     if not DirectoryExists(LDrawBasePath) then
     begin
@@ -2325,7 +2350,7 @@ var
   i: Integer;
 
 begin
-  Options.Save(IniFilePath + PathDelim + 'LDDP.ini', 'LDDP Options ' + GetAppVersion(Application.ExeName));
+  Options.Save(IniFilePath + PathDelim + 'LDDP.ini', OptionsSection);
   LDDPini := TMemIniFile.Create(IniFilePath + PathDelim + 'LDDP.ini');
 
   // Save Main position, size, and toolbar visibility
